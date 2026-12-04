@@ -1,0 +1,78 @@
+# 剧控 DramaPad
+
+**剧控（DramaPad）是一个免费开源的 macOS 菜单栏小工具：在 Mac 上用「iPhone 镜像」看红果短剧时，把键盘方向键变成遥控器。** ↓ 下一集、→ 快进、按住 → 2 倍速，不用再拿鼠标在镜像窗口里拖来拖去。不联网，不记录按键。
+
+官网：<https://dramapad.hidawnllc.com> · 下载：[最新版本](https://github.com/haoliucha/dramapad/releases/latest) · [English](#english)
+
+
+| 按键 | 作用 |
+|---|---|
+| ↓ / ↑ | 下一集 / 上一集 |
+| ← / → | 后退 / 快进 5 秒 |
+| 按住 → | 2 倍速，松开恢复 |
+| 按住 ← | 连续后退 |
+| 空格 | 暂停 / 播放 |
+| F | 清屏 |
+| 鼠标侧键 | 上一集 / 下一集 |
+| ⌃⌥M | 暂停所有快捷键（在 iPhone 里打字时用） |
+
+切到 iPhone 镜像时，窗口旁会出现一个遥控器小面板，按键时对应的位置会亮起。快捷键只在 iPhone 镜像位于前台时生效。
+
+## 安装
+
+1. 从 [Releases](https://github.com/haoliucha/dramapad/releases/latest) 下载 `DramaPad-x.y.z.dmg`，把「剧控」拖进「应用程序」。
+2. 第一次打开时，macOS 会提示「无法验证开发者」（剧控是开源软件，暂未购买 Apple 开发者证书）：
+   打开「系统设置 › 隐私与安全性」，滚到底部，点「仍要打开」。
+   也可以在终端执行：`xattr -dr com.apple.quarantine /Applications/DramaPad.app`
+3. 按引导打开「辅助功能」开关，然后打开 iPhone 镜像，按一下 ↓。
+
+## 系统要求
+
+- macOS 15 或更新，Apple 芯片或带 T2 芯片的 Intel Mac
+- iOS 18 或更新，并已能正常使用「iPhone 镜像」（欧盟地区暂不可用）
+- 目前内置红果短剧的按钮位置；只收录没有 Mac 版的短剧 App
+
+## 为什么需要「辅助功能」权限
+
+剧控需要在 iPhone 镜像位于前台时截获方向键，并把它翻译成镜像窗口能识别的滚动和点击，这必须有「辅助功能」权限。剧控不联网，也不保存或上传你按了什么，源码都在这里，可以自行检查。
+
+## 从源码构建
+
+```bash
+scripts/build-app.sh          # 生成 build/DramaPad.app
+UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用版 DMG
+```
+
+> 开发期用的是 ad-hoc 签名，每次重新编译后，系统可能要求你在「辅助功能」里重新勾选剧控（先删除旧条目再添加）。
+
+发布：推送 `v*` 标签后，GitHub Actions 会自动构建 DMG 并创建 Release。
+
+## 目录
+
+- `Sources/DramaPad/`：App 源码（Swift / SwiftUI）
+  - `Actions.swift`：把按键翻译成 iPhone 镜像能识别的滚动、点击和拖动
+  - `KeyTap.swift`：全局拦截按键和鼠标侧键
+  - `Console.swift`：遥控器控制台面板
+  - `Settings.swift`：参数与默认值（按红果短剧实测）
+- `scripts/`：打包脚本、DMG、图标生成
+- `site/`：官网源码
+- `iphone_mirror_video.lua`：最初的 Hammerspoon 版本，作为参考保留
+
+## 已知限制
+
+- 红果改版后按钮位置可能变化，需要调整 `Settings.swift` 里的比例（校准功能在后续版本提供）。
+- 快进 / 后退的秒数是根据每集约 38 秒估算的，不是精确值。
+
+## 关于
+
+由 [Hidawn LLC](https://hidawnllc.com) 开发，MIT 许可证。剧控与 Apple、红果短剧、字节跳动均无关联；「iPhone 镜像」是 Apple 的功能，「红果短剧」是其所有者的商标。
+
+---
+
+## English
+
+**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek 5 s, hold → for 2× speed, Space to pause, F to clear the screen. No network access, no keystroke logging.
+
+Requirements: macOS 15+, iOS 18+, iPhone Mirroring (not available in the EU). Download the DMG from [Releases](https://github.com/haoliucha/dramapad/releases/latest); because the app is not notarized yet, open it once via System Settings › Privacy & Security › Open Anyway, then grant Accessibility access when asked.
+
+MIT licensed. Made by [Hidawn LLC](https://hidawnllc.com). Not affiliated with Apple, ByteDance or Hongguo.

@@ -1,0 +1,36 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal app and DMG
+        run: |
+          export VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER="${GITHUB_RUN_NUMBER}" UNIVERSAL=1
+          scripts/build-app.sh
+          scripts/make-dmg.sh
+      - name: Release notes from CHANGELOG.md
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          awk -v v="$VER" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          cat >> notes.md <<'NOTE'
+
+          ### 安装
+          下载 DMG，把「剧控」拖进「应用程序」。首次打开如提示无法验证开发者：系统设置 › 隐私与安全性 › 仍要打开。详见 https://dramapad.hidawnllc.com/download?utm_source=github&utm_medium=release
+          NOTE
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "build/DramaPad-$VER.dmg" "build/DramaPad-$VER.dmg.sha256" \
+            --title "剧控 DramaPad $VER" --notes-file notes.md
+      - name: Rebuild website with the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --ref main || echo "site workflow not available yet"
