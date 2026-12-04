@@ -3,11 +3,11 @@ import Base from "../layouts/Base.astro";
 import { site, keys } from "../data/site";
 import { faqZh } from "../data/faq";
 import { latestRelease, downloadUrl, sizeLabel } from "../lib/release";
-import { graph, organization, software, video, website, faqPage } from "../lib/jsonld";
+import { graph, organization, software, video, website, sourceCode } from "../lib/jsonld";
 
 const r = await latestRelease();
 const homeFaq = faqZh.filter((x) => ["需要另外装红果吗？", "会影响我的红果账号吗？", "为什么需要「辅助功能」权限？", "Windows 能用吗？"].includes(x.q));
-const ld = graph(website(), organization(), software(r, "zh-CN"), video("zh-CN"), faqPage(homeFaq));
+const ld = graph(website(), organization(), software(r, "zh-CN"), sourceCode(), video("zh-CN"));
 const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "F"].includes(k.key));
 ---
 
@@ -86,7 +86,7 @@ const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "
 			<div class="faq">
 				{homeFaq.map((x) => (<details><summary>{x.q}</summary><p>{x.a}</p></details>))}
 			</div>
-			<p><a href="/faq">全部常见问题 ›</a></p>
+			<p><a href="/faq">全部常见问题 ›</a> · <a href="/watch-on-mac">电脑上看红果的几种方法 ›</a></p>
 		</section>
 	</div>
 </Base>

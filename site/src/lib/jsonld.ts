@@ -29,7 +29,6 @@ export const software = (r: Release, lang: "zh-CN" | "en") => ({
 	license: "https://opensource.org/licenses/MIT",
 	isAccessibleForFree: true,
 	offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-	codeRepository: site.repoUrl,
 	sameAs: [site.repoUrl],
 	image: abs("/icon-512.png"),
 	screenshot: abs("/demo/poster.jpg"),
@@ -47,11 +46,21 @@ export const video = (lang: "zh-CN" | "en") => ({
 			: "35 秒真实录屏：在 Mac 的 iPhone 镜像里，用 ↓ 下一集、↑ 上一集、→ / ← 快进后退、按住 → 2 倍速、空格暂停、F 清屏。换集瞬间做了慢放。",
 	thumbnailUrl: abs("/demo/poster.jpg"),
 	contentUrl: abs("/demo/demo.mp4"),
-	uploadDate: "2026-12-04",
+	uploadDate: "2026-12-04T00:00:00+08:00",
 	duration: "PT35S",
 	transcript:
 		"按 ↓：下一集（第 10 集 → 第 11 集）。按 ↑：上一集。按 →：快进。按 ←：后退。按住 →：2 倍速播放，松开恢复。空格：暂停 / 继续。F：清屏 / 恢复界面。",
 	inLanguage: "zh-CN",
+});
+
+export const sourceCode = () => ({
+	"@type": "SoftwareSourceCode",
+	"@id": `${site.url}/#source`,
+	name: `${site.name} source code`,
+	codeRepository: site.repoUrl,
+	programmingLanguage: "Swift",
+	license: "https://opensource.org/licenses/MIT",
+	targetProduct: { "@id": `${site.url}/#app` },
 });
 
 export const faqPage = (items: QA[]) => ({

@@ -1,12 +1,11 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { site, keys } from "../../data/site";
-import { faqEn } from "../../data/faq";
 import { latestRelease, downloadUrl, sizeLabel } from "../../lib/release";
-import { graph, organization, software, video, website, faqPage } from "../../lib/jsonld";
+import { graph, organization, software, video, website, sourceCode } from "../../lib/jsonld";
 
 const r = await latestRelease();
-const ld = graph(website(), organization(), software(r, "en"), video("en"), faqPage(faqEn.slice(0, 4)));
+const ld = graph(website(), organization(), software(r, "en"), sourceCode(), video("en"));
 ---
 
 <Base path="/en" jsonld={ld}>

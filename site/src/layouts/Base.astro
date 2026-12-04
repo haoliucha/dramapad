@@ -69,7 +69,7 @@ const nav = en
 				<nav aria-label={en ? "Footer" : "页脚"}>
 					{en
 						? [["/en/faq", "FAQ"], ["/en/download", "Download"], [site.repoUrl, "Source"], [site.companyUrl, "Hidawn LLC"]].map(([h, l]) => <a href={h}>{l}</a>)
-						: [["/about", "关于"], ["/privacy", "隐私"], ["/apps", "支持的 App"], ["/changelog", "更新记录"], [site.companyUrl, "Hidawn LLC"]].map(([h, l]) => <a href={h}>{l}</a>)}
+						: [["/watch-on-mac", "电脑上看红果"], ["/about", "关于"], ["/privacy", "隐私"], ["/apps", "支持的 App"], ["/changelog", "更新记录"], [site.companyUrl, "Hidawn LLC"]].map(([h, l]) => <a href={h}>{l}</a>)}
 				</nav>
 				<p class="foot-small">© 2026 {site.company} · {en ? "Contact" : "联系"} <a href={`mailto:${site.email}`}>{site.email}</a> · {en ? `Updated ${page.updated}` : `本页更新于 ${page.updated}`}</p>
 			</div>

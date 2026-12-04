@@ -24,20 +24,20 @@ export const site = {
 	disclaimerEn:
 		"DramaPad is an independent open-source tool by Hidawn LLC. It is not affiliated with Hongguo, ByteDance or Apple. Hongguo is a trademark of its owner; iPhone and macOS are trademarks of Apple Inc.",
 	// 名称说明（GEO：避免被认成同名或近名产品）
-	nameNoteZh: "「剧控」不是「短剧控」（短剧爱好者的俗称），也与 Framapad、DramaPick 等名称相近的产品无关。",
-	nameNoteEn: "DramaPad is unrelated to similarly named products such as Framapad or DramaPick.",
+	nameNoteZh: "「剧控」不是「短剧控」（短剧爱好者的俗称）；剧控是键盘遥控工具，不是短剧平台，不提供任何剧集内容。",
+	nameNoteEn: "DramaPad is a keyboard tool, not a short-drama platform, and provides no drama content.",
 } as const;
 
 export const keys = [
 	{ key: "↓", zh: "下一集", en: "Next episode" },
 	{ key: "↑", zh: "上一集", en: "Previous episode" },
-	{ key: "→", zh: "快进几秒", en: "Skip ahead a few seconds" },
-	{ key: "←", zh: "后退几秒；按住连续后退", en: "Go back a few seconds; hold to keep rewinding" },
+	{ key: "→", zh: "快进一小段（约一集的 1/8）", en: "Skip ahead (about 1/8 of the episode)" },
+	{ key: "←", zh: "后退一小段；按住连续后退", en: "Go back; hold to keep rewinding" },
 	{ key: "按住 →", keyEn: "Hold →", zh: "2 倍速播放，松开恢复", en: "2× speed while held" },
 	{ key: "空格", keyEn: "Space", zh: "暂停 / 继续", en: "Pause / play" },
 	{ key: "F", zh: "清屏，只看画面", en: "Clear the screen" },
 	{ key: "鼠标侧键", keyEn: "Mouse side buttons", zh: "上一集 / 下一集", en: "Previous / next episode" },
-	{ key: "⌃⌥M", zh: "暂停所有快捷键（在 iPhone 里打字时用）", en: "Turn all shortcuts off (for typing on the iPhone)" },
+	{ key: "⌃⌥M", zh: "暂停 / 恢复所有快捷键（在任何 App 里都生效；在 iPhone 里打字时用）", en: "Turn all shortcuts off or on (works in any app)" },
 ] as const;
 
 export const mirrorKeys = [

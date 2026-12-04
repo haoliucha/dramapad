@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import { graph, breadcrumb } from "../lib/jsonld";
+const ld = graph(breadcrumb([["首页", "/"], ["电脑上看红果的几种方法", "/watch-on-mac"]]));
+---
+
+<Base path="/watch-on-mac" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 电脑上看红果的几种方法</p>
+		<h1>红果短剧有电脑版吗？在电脑上看的几种方法</h1>
+		<p class="answer">红果短剧没有 Mac 版：App Store 上只支持 iPhone 和 iPad。在 Mac 上看，最顺手的是用苹果自带的 iPhone 镜像，再配一个键盘遥控器（剧控）；Windows 11 可以在微软商店搜「红果免费短剧」。下面按设备列出几种官方或系统自带的方法。</p>
+
+		<h2 id="compare">几种方法</h2>
+		<div class="table-scroll">
+			<table>
+				<thead><tr><th>方法</th><th>设备</th><th>怎么操作</th><th>适合谁</th></tr></thead>
+				<tbody>
+					<tr><td><strong>iPhone 镜像 + 剧控</strong></td><td>Mac（macOS 15+）+ iPhone（iOS 18+）</td><td>键盘：↓ 下一集，→ 快进，按住 → 2 倍速，空格暂停</td><td>想在 Mac 上连续刷剧、不想碰鼠标</td></tr>
+					<tr><td>只用 iPhone 镜像</td><td>同上</td><td>鼠标或触控板模拟手指：滑动翻集、点按暂停、拖动进度条</td><td>偶尔看几集</td></tr>
+					<tr><td>隔空播放（AirPlay）把 iPhone 屏幕投到 Mac</td><td>Mac（macOS 12+）+ iPhone</td><td>只能看，所有操作都要在手机上做</td><td>只想要大屏、手机拿在手里</td></tr>
+					<tr><td>Windows 11 微软商店</td><td>Windows 11 电脑</td><td>在微软商店搜「红果免费短剧」安装</td><td>用 Windows 的人</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2 id="mirroring">iPhone 镜像 + 剧控怎么设置</h2>
+		<ol>
+			<li>Mac 和 iPhone 登录同一个 Apple 账户，打开 Mac 上的「iPhone 镜像」，按提示连接，iPhone 锁屏放在旁边。</li>
+			<li>在镜像窗口里打开红果。</li>
+			<li><a href="/download">下载剧控</a>，授权「辅助功能」后，方向键就是遥控器。详细按键见<a href="/guide">使用说明</a>。</li>
+		</ol>
+
+		<h2 id="limits">需要注意的</h2>
+		<ul>
+			<li>iPhone 镜像需要 Apple 芯片或带 T2 芯片的 Mac，目前在欧盟地区不可用。</li>
+			<li>用 iPhone 镜像时，iPhone 必须锁屏；在手机上解锁会断开镜像。</li>
+			<li>看的都是你手机上的红果，账号、追剧进度和会员都和手机一致。</li>
+		</ul>
+	</article>
+</Base>

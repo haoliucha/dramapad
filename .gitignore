@@ -10,3 +10,7 @@ site/.astro/
 *.dmg
 .claude/settings.local.json
 site/public/dl/
+# 内部文档：留在本地，不进公开仓库
+CLAUDE.md
+.claude/
+docs/growth/

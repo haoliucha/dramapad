@@ -260,10 +260,10 @@ struct PadView: View {
 
             caption("上一集", lit: model.isLit(.up)).offset(y: -84)
             caption("下一集", lit: model.isLit(.down)).offset(y: 84)
-            sideCaption(model.holding == .left ? "连退中" : "后退 5s", "按住连退", lit: model.isLit(.left))
+            sideCaption(model.holding == .left ? "连退中" : "后退", "按住连退", lit: model.isLit(.left))
                 .frame(width: 46, alignment: .trailing)
                 .offset(x: -95)
-            sideCaption(model.holding == .right ? "2× 播放" : "快进 5s", "按住 2×", lit: model.isLit(.right))
+            sideCaption(model.holding == .right ? "2× 播放" : "快进", "按住 2×", lit: model.isLit(.right))
                 .frame(width: 46, alignment: .leading)
                 .offset(x: 95)
         }
