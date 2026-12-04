@@ -10,6 +10,10 @@
 - 仓库 `haoliucha/dramapad`（push 用 SSH 别名 `github.com-haoliucha`）；发布、DMG、官网部署都走 GitHub Actions。
 - 官网源码在 `site/`，地址 `https://dramapad.hidawnllc.com`（Cloudflare，Hidawn LLC 账号）。SEO/GEO 记录在 `docs/growth/`。
 - 名称：中文「剧控」与常用词「短剧控」接近，对外始终写成「剧控 DramaPad」。
+- 发版：改 `CHANGELOG.md`（`## x.y.z · YYYY-MM-DD`）→ 推 `vX.Y.Z` 标签 → `release.yml` 分架构编译后用 lipo 合并成通用版，打 DMG、建 Release → 自动触发 `site.yml` 重建官网（版本号、DMG 自托管、SHA-256 都从 Release 读取）。
+- 官网：改 `site/` 推到 main 即自动部署（Cloudflare，secret `CLOUDFLARE_API_TOKEN`），部署后自动推送 IndexNow。页面表在 `site/src/data/pages.ts`，事实只写在 `site/src/data/site.ts`，构建自检在 `site/scripts/check-site.mjs`。
+- 演示视频：`site/public/demo/`（真实录屏 + 后期高亮），README 用 `docs/demo/demo.gif`。录制方法：发真实按键用 `CGEvent.post(.cghidEventTap)`；看画面要截 1 秒视频再抽帧（静态截图会让红果弹出「已截取纯净画面」）。
+- 定位与文案规则见 `docs/growth/geo.md`：不与第三方红果客户端对比。
 - 逻辑逐项移植自 Lua 版，参数集中在 `Settings.swift` 的 `AppProfile`（默认值 = 下文实测值）。
 - 界面设计稿在 Claude Design 画布（见项目记忆），图标由 `scripts/render-icon.swift` 用 CoreGraphics 绘制（qlmanage 渲染 SVG 会带白底，不能用）。
 
