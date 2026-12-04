@@ -6,8 +6,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ "${UNIVERSAL:-0}" = "1" ]; then
-  swift build -c release --arch arm64 --arch x86_64
-  BIN=".build/apple/Products/Release/DramaPad"
+  # 分别编译两种架构再用 lipo 合并（比 --arch a --arch b 走的 xcbuild 路径稳定）
+  swift build -c release --triple arm64-apple-macosx15.0
+  swift build -c release --triple x86_64-apple-macosx15.0
+  mkdir -p .build/universal
+  lipo -create .build/arm64-apple-macosx/release/DramaPad .build/x86_64-apple-macosx/release/DramaPad \
+    -output .build/universal/DramaPad
+  BIN=".build/universal/DramaPad"
 else
   swift build -c release
   BIN=".build/release/DramaPad"
