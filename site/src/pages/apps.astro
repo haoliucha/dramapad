@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { graph, breadcrumb } from "../lib/jsonld";
+const ld = graph(breadcrumb([["首页", "/"], ["支持的 App", "/apps"]]));
+---
+
+<Base path="/apps" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 支持的 App</p>
+		<h1>剧控支持的 App</h1>
+		<p class="answer">目前支持红果短剧。剧控只收录没有 Mac 版、只能在手机上看的短剧 App：有 Mac 版的，直接用 Mac 版就好。</p>
+		<table>
+			<thead><tr><th>App</th><th>状态</th><th>说明</th></tr></thead>
+			<tbody>
+				<tr><td>红果短剧</td><td>已支持</td><td>翻集、快进后退、2 倍速、暂停、清屏全部可用，按钮位置按实测预设。</td></tr>
+			</tbody>
+		</table>
+		<h2 id="why">为什么不支持抖音？</h2>
+		<p>抖音已经有 Mac 版，在 Mac 上直接用体验更好，不需要经过 iPhone 镜像。</p>
+		<h2 id="request">想支持别的短剧 App？</h2>
+		<p>到 <a href="https://github.com/haoliucha/dramapad/issues">GitHub</a> 提 issue，告诉我们 App 名字。每个 App 的按钮位置和手势不同，需要逐个实测后加入。</p>
+	</article>
+</Base>

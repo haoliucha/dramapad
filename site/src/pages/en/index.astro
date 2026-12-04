@@ -1,0 +1,52 @@
+---
+import Base from "../../layouts/Base.astro";
+import { site, keys } from "../../data/site";
+import { faqEn } from "../../data/faq";
+import { latestRelease, downloadUrl, sizeLabel } from "../../lib/release";
+import { graph, organization, software, video, website, faqPage } from "../../lib/jsonld";
+
+const r = await latestRelease();
+const ld = graph(website(), organization(), software(r, "en"), video("en"), faqPage(faqEn.slice(0, 4)));
+---
+
+<Base path="/en" jsonld={ld}>
+	<div class="wrap">
+		<section class="hero">
+			<h1>Watch Hongguo on your Mac<br /><span>iPhone Mirroring + DramaPad</span></h1>
+			<p class="lede">Apple's iPhone Mirroring puts the Hongguo (红果短剧) short-drama app from your iPhone on your Mac screen. DramaPad hands episode switching, seeking and 2× speed to your keyboard.</p>
+			<div class="cta">
+				<a class="btn" href={downloadUrl(r)} download>Download free</a>
+				<a class="more" href="#demo">Watch the 35-second demo ›</a>
+			</div>
+			<p class="fine">Free and open source · No network · No keystroke logging · Version {r.version}{sizeLabel(r) && ` · ${sizeLabel(r)}`} · macOS 15 and iOS 18</p>
+		</section>
+		<figure class="stage">
+			<img src="/img/hero.jpg" width="930" height="1088" alt="iPhone Mirroring on a Mac playing a Hongguo short drama, with the DramaPad remote panel beside it" />
+		</figure>
+
+		<section class="section split" id="demo" aria-labelledby="demo-title">
+			<div>
+				<h2 id="demo-title">The keys</h2>
+				<p>They only work while iPhone Mirroring is in front. A small remote panel beside the window lights up the key you press.</p>
+				<dl class="keys">
+					{keys.map((k) => (<><dt><kbd>{"keyEn" in k ? k.keyEn : k.key}</kbd></dt><dd>{k.en}</dd></>))}
+				</dl>
+			</div>
+			<figure class="video">
+				<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="720" height="842">
+					<source src="/demo/demo.webm" type="video/webm" />
+					<source src="/demo/demo.mp4" type="video/mp4" />
+					<track kind="captions" src="/demo/captions.vtt" srclang="zh" label="中文" />
+					<a href="/demo/demo.mp4">Download the demo video</a>.
+				</video>
+			</figure>
+		</section>
+
+		<section class="section narrow" aria-labelledby="how">
+			<h2 id="how">How it works</h2>
+			<p>DramaPad never touches Hongguo's data. It turns your key presses into the swipes, clicks and drags iPhone Mirroring understands, exactly as if you used the mouse. You are always watching the official Hongguo app on your own iPhone, with your own account and progress.</p>
+			<p class="fine">{site.requirementsEn}.</p>
+			<p><a href="/en/download">Install guide ›</a> · <a href="/en/faq">FAQ ›</a></p>
+		</section>
+	</div>
+</Base>

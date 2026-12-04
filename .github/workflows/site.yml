@@ -1,0 +1,37 @@
+name: Site
+# 官网 dramapad.hidawnllc.com：构建（读取最新 Release + 自托管 DMG）→ 自检 → 部署到 Cloudflare → 通知 IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "CHANGELOG.md", ".github/workflows/site.yml"]
+  workflow_dispatch:
+concurrency: { group: site, cancel-in-progress: true }
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: site } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: site/package-lock.json }
+      - run: npm ci
+      - name: 自托管最新的 DMG（国内访问 GitHub 下载较慢）
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download --repo "${{ github.repository }}" --pattern 'DramaPad-*.dmg' --dir public/dl || echo "no release yet"
+      - name: Build and self-check
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: npm run build
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: site
+          command: deploy
+      - name: Notify IndexNow (Bing, Yandex, Naver, Seznam, Yep)
+        run: |
+          KEY=$(cat .indexnow-key)
+          URLS=$(grep -o '<loc>[^<]*</loc>' dist/sitemap.xml | sed 's/<[^>]*>//g' | jq -R . | jq -s .)
+          curl -sS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"dramapad.hidawnllc.com\",\"key\":\"$KEY\",\"keyLocation\":\"https://dramapad.hidawnllc.com/$KEY.txt\",\"urlList\":$URLS}" -w ' IndexNow HTTP %{http_code}\n' || true

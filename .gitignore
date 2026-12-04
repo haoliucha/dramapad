@@ -9,3 +9,4 @@ site/.astro/
 .wrangler/
 *.dmg
 .claude/settings.local.json
+site/public/dl/

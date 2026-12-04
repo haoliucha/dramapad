@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dramapad-site", "runtimeExecutable": "bash", "runtimeArgs": ["-lc", "cd site && source ~/.nvm/nvm.sh >/dev/null && nvm use 22 >/dev/null && npx astro preview --host 127.0.0.1 --port 4331"], "port": 4331 }
+  ]
+}

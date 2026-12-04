@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+import { changelog } from "../lib/changelog";
+import { graph, breadcrumb } from "../lib/jsonld";
+const entries = changelog();
+const ld = graph(breadcrumb([["首页", "/"], ["更新记录", "/changelog"]]));
+---
+
+<Base path="/changelog" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 更新记录</p>
+		<h1>剧控更新记录</h1>
+		<p class="answer">当前最新版本是 {entries[0].version}（{entries[0].date}）。每个版本的安装包都在 <a href={`${site.repoUrl}/releases`}>GitHub Releases</a>。</p>
+		{entries.map((e) => (
+			<section id={`v${e.version}`}>
+				<h2>{e.version} <small>· {e.date}</small></h2>
+				{e.summary && <p>{e.summary}</p>}
+				<ul>{e.items.map((i) => <li>{i}</li>)}</ul>
+			</section>
+		))}
+	</article>
+</Base>

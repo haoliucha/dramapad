@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import { site } from "../../data/site";
+import { latestRelease, downloadUrl, sizeLabel } from "../../lib/release";
+import { graph, software, howTo, breadcrumb, organization } from "../../lib/jsonld";
+
+const r = await latestRelease();
+const ld = graph(organization(), software(r, "en"), howTo("en"), breadcrumb([["Home", "/en"], ["Download", "/en/download"]]));
+---
+
+<Base path="/en/download" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/en">Home</a> › Download</p>
+		<h1>Download and install DramaPad</h1>
+		<p class="answer">DramaPad is a free download and takes about two minutes to set up: drag it into Applications, allow it once in Privacy &amp; Security, then turn on Accessibility access. You need macOS 15 or later and working iPhone Mirroring.</p>
+		<div class="box">
+			<p><strong>DramaPad {r.version}</strong> (released {r.date})</p>
+			<p>DMG{sizeLabel(r) && ` · ${sizeLabel(r)}`} · Universal (Apple silicon and Intel)</p>
+			{r.sha256 && <p class="mono">SHA-256: {r.sha256}</p>}
+			<p class="cta"><a class="btn" href={downloadUrl(r)} download>Download DMG</a> <a href={r.githubUrl}>Download from GitHub</a></p>
+		</div>
+		<h2 id="steps">Steps</h2>
+		<ol>
+			<li>Open the DMG and drag DramaPad into Applications.</li>
+			<li>DramaPad is not notarized yet, so macOS may say it can't verify the developer. Click Done, open System Settings › Privacy &amp; Security, scroll down and click <strong>Open Anyway</strong>. Or run <code>xattr -dr com.apple.quarantine /Applications/DramaPad.app</code>.</li>
+			<li>When DramaPad asks, turn it on under System Settings › Privacy &amp; Security › Accessibility.</li>
+			<li>Open iPhone Mirroring, play a drama in Hongguo and press ↓.</li>
+		</ol>
+		<h2 id="requirements">Requirements</h2>
+		<p>{site.requirementsEn}.</p>
+	</article>
+</Base>

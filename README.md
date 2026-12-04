@@ -1,14 +1,16 @@
 # 剧控 DramaPad
 
-**剧控（DramaPad）是一个免费开源的 macOS 菜单栏小工具：在 Mac 上用「iPhone 镜像」看红果短剧时，把键盘方向键变成遥控器。** ↓ 下一集、→ 快进、按住 → 2 倍速，不用再拿鼠标在镜像窗口里拖来拖去。不联网，不记录按键。
+**在 Mac 上刷红果：iPhone 镜像 + 剧控。** 剧控（DramaPad）是一个免费开源的 macOS 菜单栏小工具：用苹果自带的「iPhone 镜像」把手机上的红果短剧投到 Mac 屏幕后，剧控把翻集、快进、倍速交给键盘。 ↓ 下一集、→ 快进、按住 → 2 倍速，不用再拿鼠标在镜像窗口里拖来拖去。不联网，不记录按键。
 
 官网：<https://dramapad.hidawnllc.com> · 下载：[最新版本](https://github.com/haoliucha/dramapad/releases/latest) · [English](#english)
+
+![剧控演示：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、F 清屏](docs/demo/demo.gif)
 
 
 | 按键 | 作用 |
 |---|---|
 | ↓ / ↑ | 下一集 / 上一集 |
-| ← / → | 后退 / 快进 5 秒 |
+| ← / → | 后退 / 快进几秒 |
 | 按住 → | 2 倍速，松开恢复 |
 | 按住 ← | 连续后退 |
 | 空格 | 暂停 / 播放 |
@@ -55,7 +57,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
   - `Console.swift`：遥控器控制台面板
   - `Settings.swift`：参数与默认值（按红果短剧实测）
 - `scripts/`：打包脚本、DMG、图标生成
-- `site/`：官网源码
+- `site/`：官网源码（Astro，部署到 Cloudflare，见 `.github/workflows/site.yml`）
 - `iphone_mirror_video.lua`：最初的 Hammerspoon 版本，作为参考保留
 
 ## 已知限制
@@ -71,7 +73,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
 
 ## English
 
-**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek 5 s, hold → for 2× speed, Space to pause, F to clear the screen. No network access, no keystroke logging.
+**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, F to clear the screen. No network access, no keystroke logging.
 
 Requirements: macOS 15+, iOS 18+, iPhone Mirroring (not available in the EU). Download the DMG from [Releases](https://github.com/haoliucha/dramapad/releases/latest); because the app is not notarized yet, open it once via System Settings › Privacy & Security › Open Anyway, then grant Accessibility access when asked.
 

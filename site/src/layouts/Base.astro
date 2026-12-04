@@ -1,0 +1,78 @@
+---
+import "../styles/site.css";
+import { site } from "../data/site";
+import { pageFor } from "../data/pages";
+
+interface Props {
+	path: string; // 页面表里的 path
+	jsonld?: string; // graph() 的输出
+	title?: string; // 覆盖页面表里的标题
+}
+
+const { path, jsonld, title } = Astro.props;
+const page = pageFor(path);
+const en = page.lang === "en";
+const canonical = new URL(path, site.url).toString();
+const zhPath = en ? page.alt : path;
+const enPath = en ? path : page.alt;
+const fullTitle = path === "/" || path === "/en" ? page.title : `${title ?? page.title} | ${site.name}`;
+const nav = en
+	? [["/en#demo", "Demo"], ["/en/download", "Download"], ["/en/faq", "FAQ"], [site.repoUrl, "GitHub"]]
+	: [["/#demo", "演示"], ["/guide", "使用说明"], ["/download", "下载"], ["/faq", "常见问题"], [site.repoUrl, "GitHub"]];
+---
+
+<!doctype html>
+<html lang={page.lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={page.summary} />
+		<link rel="canonical" href={canonical} />
+		{zhPath && <link rel="alternate" hreflang="zh-CN" href={new URL(zhPath, site.url).toString()} />}
+		{enPath && <link rel="alternate" hreflang="en" href={new URL(enPath, site.url).toString()} />}
+		{zhPath && <link rel="alternate" hreflang="x-default" href={new URL(zhPath, site.url).toString()} />}
+		<link rel="icon" href="/favicon.png" type="image/png" />
+		<link rel="apple-touch-icon" href="/icon-512.png" />
+		<meta name="theme-color" content="#FBFBFD" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={site.name} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={page.summary} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={new URL("/og.jpg", site.url).toString()} />
+		<meta property="og:locale" content={en ? "en_US" : "zh_CN"} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="sitemap" href="/sitemap.xml" />
+		{jsonld && <script type="application/ld+json" set:html={jsonld} />}
+	</head>
+	<body>
+		<a class="skip" href="#main">{en ? "Skip to content" : "跳到正文"}</a>
+		<header class="top">
+			<div class="wrap top-row">
+				<a class="brand" href={en ? "/en" : "/"}>
+					<img src="/favicon.png" width="24" height="24" alt="" />
+					{site.name}
+				</a>
+				<nav class="top-nav" aria-label={en ? "Main" : "主导航"}>
+					{nav.map(([href, label]) => <a href={href}>{label}</a>)}
+					{en ? <a href={zhPath ?? "/"} lang="zh-CN">中文</a> : enPath && <a href={enPath} lang="en">English</a>}
+				</nav>
+			</div>
+		</header>
+		<main id="main">
+			<slot />
+		</main>
+		<footer class="foot">
+			<div class="wrap foot-row">
+				<p>{en ? site.disclaimerEn : site.disclaimerZh}</p>
+				<nav aria-label={en ? "Footer" : "页脚"}>
+					{en
+						? [["/en/faq", "FAQ"], ["/en/download", "Download"], [site.repoUrl, "Source"], [site.companyUrl, "Hidawn LLC"]].map(([h, l]) => <a href={h}>{l}</a>)
+						: [["/about", "关于"], ["/privacy", "隐私"], ["/apps", "支持的 App"], ["/changelog", "更新记录"], [site.companyUrl, "Hidawn LLC"]].map(([h, l]) => <a href={h}>{l}</a>)}
+				</nav>
+				<p class="foot-small">© 2026 {site.company} · {en ? "Contact" : "联系"} <a href={`mailto:${site.email}`}>{site.email}</a> · {en ? `Updated ${page.updated}` : `本页更新于 ${page.updated}`}</p>
+			</div>
+		</footer>
+	</body>
+</html>

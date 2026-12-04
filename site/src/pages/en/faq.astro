@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import { faqEn } from "../../data/faq";
+import { site } from "../../data/site";
+import { graph, faqPage, breadcrumb } from "../../lib/jsonld";
+const ld = graph(faqPage(faqEn), breadcrumb([["Home", "/en"], ["FAQ", "/en/faq"]]));
+---
+
+<Base path="/en/faq" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/en">Home</a> › FAQ</p>
+		<h1>DramaPad FAQ</h1>
+		<p class="answer">DramaPad is a free, open-source Mac app that turns your arrow keys into a remote for short-drama apps running in iPhone Mirroring. It makes no network requests and never logs keystrokes.</p>
+		{faqEn.map((x, i) => (<section id={`q${i + 1}`}><h2>{x.q}</h2><p>{x.a}</p></section>))}
+		<p>{site.nameNoteEn}</p>
+	</article>
+</Base>

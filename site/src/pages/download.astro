@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+import { latestRelease, downloadUrl, sizeLabel } from "../lib/release";
+import { graph, software, howTo, breadcrumb, organization } from "../lib/jsonld";
+
+const r = await latestRelease();
+const ld = graph(organization(), software(r, "zh-CN"), howTo("zh-CN"), breadcrumb([["首页", "/"], ["下载与安装", "/download"]]));
+---
+
+<Base path="/download" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 下载与安装</p>
+		<h1>下载与安装剧控</h1>
+		<p class="answer">剧控免费下载，安装大约 2 分钟：把剧控拖进「应用程序」，第一次打开时放行一次，再打开「辅助功能」开关。需要 macOS 15 及以上，并且已经能正常使用 iPhone 镜像。</p>
+
+		<div class="box">
+			<p><strong>剧控 {r.version}</strong>（发布于 {r.date}）</p>
+			<p>DMG{sizeLabel(r) && ` · ${sizeLabel(r)}`} · 通用版（Apple 芯片与 Intel）</p>
+			{r.sha256 && <p class="mono">SHA-256：{r.sha256}</p>}
+			<p class="cta"><a class="btn" href={downloadUrl(r)} download>下载 DMG</a> <a href={r.githubUrl}>从 GitHub 下载</a></p>
+		</div>
+
+		<h2 id="steps">安装步骤</h2>
+		<h3>1. 把剧控拖进「应用程序」</h3>
+		<p>打开下载的 DMG，把「剧控」图标拖到旁边的「应用程序」文件夹。</p>
+
+		<h3>2. 第一次打开：放行一次</h3>
+		<p>剧控是开源软件，还没有购买 Apple 开发者证书，所以 macOS 会提示「无法验证开发者」或「Apple 无法检查其是否包含恶意软件」。点「完成」，然后：</p>
+		<ol>
+			<li>打开「系统设置 › 隐私与安全性」；</li>
+			<li>滚到底部，在「安全性」下面找到关于剧控的提示，点「仍要打开」；</li>
+			<li>输入 Mac 登录密码确认。</li>
+		</ol>
+		<p>会用终端的话，也可以执行这一行代替上面的步骤：</p>
+		<pre><code>xattr -dr com.apple.quarantine /Applications/DramaPad.app</code></pre>
+
+		<h3>3. 打开「辅助功能」开关</h3>
+		<p>剧控会弹出引导，点「去打开」跳到「系统设置 › 隐私与安全性 › 辅助功能」，把剧控的开关打开。这个权限用来在镜像窗口前台时接管方向键；剧控不联网，也不记录按键。</p>
+
+		<h3>4. 打开 iPhone 镜像，按一下 ↓</h3>
+		<p>在镜像里打开红果短剧，按 ↓ 翻到下一集，就装好了。窗口旁边会出现剧控的遥控器面板。</p>
+
+		<h2 id="requirements">系统要求</h2>
+		<p>{site.requirementsZh}。</p>
+
+		<h2 id="update">更新与卸载</h2>
+		<p>更新：下载新版本的 DMG，覆盖「应用程序」里的旧版即可。覆盖后如果快捷键失效，到「辅助功能」里把剧控删掉再重新添加。</p>
+		<p>卸载：退出剧控（菜单栏图标 › 退出），把「应用程序」里的剧控拖进废纸篓。</p>
+
+		<p>还有问题？看看<a href="/faq">常见问题</a>，或者到 <a href={`${site.repoUrl}/issues`}>GitHub</a> 提问。</p>
+	</article>
+</Base>

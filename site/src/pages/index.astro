@@ -1,0 +1,92 @@
+---
+import Base from "../layouts/Base.astro";
+import { site, keys } from "../data/site";
+import { faqZh } from "../data/faq";
+import { latestRelease, downloadUrl, sizeLabel } from "../lib/release";
+import { graph, organization, software, video, website, faqPage } from "../lib/jsonld";
+
+const r = await latestRelease();
+const homeFaq = faqZh.filter((x) => ["需要另外装红果吗？", "会影响我的红果账号吗？", "为什么需要「辅助功能」权限？", "Windows 能用吗？"].includes(x.q));
+const ld = graph(website(), organization(), software(r, "zh-CN"), video("zh-CN"), faqPage(homeFaq));
+const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "F"].includes(k.key));
+---
+
+<Base path="/" jsonld={ld}>
+	<div class="wrap">
+		<section class="hero">
+			<h1>在 Mac 上刷红果<br /><span>iPhone 镜像 + 剧控</span></h1>
+			<p class="lede">苹果自带的 iPhone 镜像，把手机上的红果投到 Mac 屏幕；剧控把翻集、快进、倍速交给键盘。</p>
+			<div class="cta">
+				<a class="btn" href={downloadUrl(r)} download>免费下载</a>
+				<a class="more" href="#demo">看 35 秒演示 ›</a>
+			</div>
+			<p class="fine">免费开源 · 不联网 · 不记录按键 · 版本 {r.version}{sizeLabel(r) && ` · ${sizeLabel(r)}`} · 需要 macOS 15 和 iOS 18</p>
+		</section>
+		<figure class="stage">
+			<img src="/img/hero.jpg" width="930" height="1088" alt="Mac 上的 iPhone 镜像窗口正在播放红果短剧，右侧是剧控的遥控器面板" />
+		</figure>
+		<p class="caption">真实截图：左边是 iPhone 镜像里的红果，右边是剧控的遥控器面板。</p>
+
+		<section class="section" aria-labelledby="how">
+			<h2 id="how" class="center">怎么做到的</h2>
+			<ol class="cards">
+				<li class="card">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 5h4" /></svg>
+					<h3>你手机上的红果</h3>
+					<p>就是你平时用的那个 App。账号、追剧进度、收藏都还是原来的。</p>
+				</li>
+				<li class="card">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /><rect x="10" y="7" width="4" height="7" rx="1" /></svg>
+					<h3>iPhone 镜像</h3>
+					<p>macOS 自带的功能。iPhone 锁屏放一边，画面出现在 Mac 上。</p>
+				</li>
+				<li class="card">
+					<img src="/favicon.png" width="34" height="34" alt="" />
+					<h3>剧控</h3>
+					<p>装在 Mac 上的小工具。镜像窗口在前台时，方向键就是遥控器。</p>
+				</li>
+			</ol>
+		</section>
+
+		<section class="section split" id="demo" aria-labelledby="demo-title">
+			<div>
+				<h2 id="demo-title">35 秒看它怎么刷</h2>
+				<p>真实录屏，换集的瞬间放慢了，方便看清。按哪个键，旁边的遥控器面板就亮哪个。</p>
+				<dl class="keys">
+					{shown.map((k) => (<><dt><kbd>{k.key}</kbd></dt><dd>{k.zh}</dd></>))}
+				</dl>
+				<p><a href="/guide">全部按键和使用说明 ›</a></p>
+			</div>
+			<figure class="video">
+				<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="720" height="842">
+					<source src="/demo/demo.webm" type="video/webm" />
+					<source src="/demo/demo.mp4" type="video/mp4" />
+					<track kind="captions" src="/demo/captions.vtt" srclang="zh" label="中文" />
+					你的浏览器不能播放视频，可以<a href="/demo/demo.mp4">直接下载演示视频</a>。
+				</video>
+			</figure>
+		</section>
+
+		<section class="section" aria-labelledby="install">
+			<h2 id="install" class="center">三步装好</h2>
+			<ol class="steps">
+				<li><h3>下载，拖进「应用程序」</h3><p>剧控是免费开源软件，没有购买苹果开发者证书。第一次打开如果被拦，到「系统设置 › 隐私与安全性」点「仍要打开」。</p></li>
+				<li><h3>打开「辅助功能」开关</h3><p>把按键变成镜像窗口里的滑动和点击，macOS 需要这个权限。剧控不联网，也不记录你按了什么。</p></li>
+				<li><h3>打开 iPhone 镜像，按 ↓</h3><p>在镜像里打开红果，按一下 ↓ 翻到下一集，就装好了。</p></li>
+			</ol>
+			<div class="cta gap-top">
+				<a class="btn" href={downloadUrl(r)} download>免费下载</a>
+				<a class="more" href="/download">详细安装步骤 ›</a>
+			</div>
+			<p class="fine center">{site.requirementsZh}</p>
+		</section>
+
+		<section class="section narrow" aria-labelledby="faq">
+			<h2 id="faq">常见问题</h2>
+			<div class="faq">
+				{homeFaq.map((x) => (<details><summary>{x.q}</summary><p>{x.a}</p></details>))}
+			</div>
+			<p><a href="/faq">全部常见问题 ›</a></p>
+		</section>
+	</div>
+</Base>

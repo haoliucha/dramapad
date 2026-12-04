@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import { faqZh } from "../data/faq";
+import { graph, faqPage, breadcrumb } from "../lib/jsonld";
+
+const ld = graph(faqPage(faqZh), breadcrumb([["首页", "/"], ["常见问题", "/faq"]]));
+---
+
+<Base path="/faq" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 常见问题</p>
+		<h1>剧控常见问题</h1>
+		<p class="answer">剧控是免费开源的 Mac 小工具，用 iPhone 镜像在 Mac 上看红果短剧时，把方向键变成遥控器。它不联网、不记录按键，也不碰你的红果账号。下面是大家最常问的问题。</p>
+		{faqZh.map((x, i) => (<section id={`q${i + 1}`}><h2>{x.q}</h2><p>{x.a}</p></section>))}
+		<p>没找到答案？到 <a href="https://github.com/haoliucha/dramapad/issues">GitHub</a> 提问，或发邮件到 <a href="mailto:support@hidawnllc.com">support@hidawnllc.com</a>。</p>
+	</article>
+</Base>

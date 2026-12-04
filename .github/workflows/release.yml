@@ -4,6 +4,7 @@ on:
     tags: ["v*"]
 permissions:
   contents: write
+  actions: write
 jobs:
   release:
     runs-on: macos-15

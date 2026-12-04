@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+import { graph, breadcrumb } from "../lib/jsonld";
+const ld = graph(breadcrumb([["首页", "/"], ["隐私说明", "/privacy"]]));
+---
+
+<Base path="/privacy" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 隐私说明</p>
+		<h1>剧控隐私说明</h1>
+		<p class="answer">剧控不联网、不收集任何数据、不记录按键，也没有账号。它只在你的 Mac 上运行。</p>
+		<h2 id="app">App 本身</h2>
+		<ul>
+			<li>没有任何网络请求，没有统计、崩溃上报或自动更新检查。</li>
+			<li>只在 iPhone 镜像位于前台时处理方向键、空格、F 和鼠标侧键；其他按键和其他 App 里的按键原样放行，不读取、不保存。</li>
+			<li>本地只保存几项设置（是否显示面板、面板位置等），存在 macOS 的偏好设置里。</li>
+			<li>不读取你的红果账号、观看记录或 iPhone 上的任何数据。</li>
+		</ul>
+		<p>以上都可以在 <a href={site.repoUrl}>GitHub 上的源码</a>里核对。</p>
+		<h2 id="site">这个网站</h2>
+		<p>网站托管在 Cloudflare，没有 Cookie、没有第三方脚本。Cloudflare 会按常规记录访问日志（例如 IP 和访问时间）用于安全防护。</p>
+		<h2 id="contact">联系</h2>
+		<p>有问题请发邮件到 <a href={`mailto:${site.email}`}>{site.email}</a>。</p>
+	</article>
+</Base>

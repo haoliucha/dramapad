@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import { keys, mirrorKeys } from "../data/site";
+import { graph, breadcrumb, video } from "../lib/jsonld";
+
+const ld = graph(breadcrumb([["首页", "/"], ["使用说明", "/guide"]]), video("zh-CN"));
+---
+
+<Base path="/guide" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 使用说明</p>
+		<h1>怎么在 Mac 上看红果短剧</h1>
+		<p class="answer">红果短剧没有官方 Mac 版。最简单的办法是用 macOS 自带的 iPhone 镜像，把 iPhone 上的红果显示在 Mac 屏幕上；再装上剧控，就能用键盘翻集、快进、2 倍速，不用拿鼠标在窗口里拖。</p>
+
+		<h2 id="mirroring">第一步：打开 iPhone 镜像</h2>
+		<p>iPhone 镜像是 macOS 15 起自带的功能，在「应用程序」或程序坞里找到「iPhone 镜像」打开即可。第一次使用要用同一个 Apple 账户登录 Mac 和 iPhone，iPhone 放在旁边并锁屏。连接成功后，Mac 上会出现一个 iPhone 窗口，可以直接打开红果。</p>
+
+		<h2 id="keys">第二步：用剧控刷剧</h2>
+		<p>剧控只在 iPhone 镜像位于前台时接管下面这些按键；切到别的 App，按键恢复原样。</p>
+		<div class="table-scroll">
+			<table>
+				<thead><tr><th>按键</th><th>作用</th></tr></thead>
+				<tbody>{keys.map((k) => (<tr><td><kbd>{k.key}</kbd></td><td>{k.zh}</td></tr>))}</tbody>
+			</table>
+		</div>
+
+		<h2 id="console">遥控器面板</h2>
+		<p>切到 iPhone 镜像时，窗口旁会出现剧控的遥控器面板，按到哪个键，面板上对应的位置会亮起。面板可以在菜单栏图标里关掉，或者放到镜像窗口左边。</p>
+
+		<h2 id="mirror-keys">iPhone 镜像自带的快捷键</h2>
+		<p>这些是 Apple 提供的，剧控不会拦截：</p>
+		<div class="table-scroll">
+			<table>
+				<thead><tr><th>按键</th><th>作用</th></tr></thead>
+				<tbody>{mirrorKeys.map((k) => (<tr><td><kbd>{k.key}</kbd></td><td>{k.zh}</td></tr>))}</tbody>
+			</table>
+		</div>
+
+		<h2 id="tips">小技巧</h2>
+		<ul>
+			<li>要在 iPhone 里打字（比如搜剧）时，按 ⌃⌥M 暂停剧控，打完再按一次恢复。</li>
+			<li>横屏的剧（视频只占屏幕中间一条）如果按住 → 没有 2 倍速，先按 F 清屏再试。</li>
+			<li>鼠标的两个侧键可以翻集；如果你在 Logi Options+ 之类的软件里改过侧键功能，需要改回默认。</li>
+		</ul>
+
+		<p><a href="/download">下载剧控 ›</a></p>
+	</article>
+</Base>

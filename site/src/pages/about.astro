@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+import { graph, breadcrumb, organization } from "../lib/jsonld";
+const ld = graph({ "@type": "AboutPage", url: `${site.url}/about`, about: { "@id": `${site.url}/#app` } }, organization(), breadcrumb([["首页", "/"], ["关于", "/about"]]));
+---
+
+<Base path="/about" jsonld={ld}>
+	<article class="wrap narrow doc">
+		<p class="crumbs"><a href="/">首页</a> › 关于</p>
+		<h1>关于剧控</h1>
+		<p class="answer">剧控（英文名 DramaPad）是 {site.company} 开发的免费开源工具，MIT 许可证。它是独立项目，与红果短剧、字节跳动、Apple 均无关联。</p>
+		<h2 id="why">为什么做剧控</h2>
+		<p>短剧一集一两分钟，在 Mac 上用 iPhone 镜像看的时候，iPhone 的手势要靠鼠标来模拟：滚轮翻集时灵时不灵，进度条太细拖不准，2 倍速要一直按着。剧控最初是作者自己用的脚本，把这些操作逐个实测后搬到了键盘上，后来整理成了谁都能装的小工具。</p>
+		<h2 id="how">它是怎么工作的</h2>
+		<p>剧控不接触红果的数据，也不修改 iPhone 上的任何东西。它只在 Mac 上把你按的键翻译成 iPhone 镜像窗口里的滑动、点击和拖动，就像你自己用鼠标操作一样。看的始终是你手机上的官方红果 App。</p>
+		<h2 id="name">名称说明</h2>
+		<p>{site.nameNoteZh}</p>
+		<h2 id="contact">联系</h2>
+		<ul>
+			<li>源码与问题反馈：<a href={site.repoUrl}>{site.repoUrl}</a></li>
+			<li>邮件：<a href={`mailto:${site.email}`}>{site.email}</a></li>
+			<li>公司：<a href={site.companyUrl}>{site.company}</a></li>
+		</ul>
+	</article>
+</Base>
