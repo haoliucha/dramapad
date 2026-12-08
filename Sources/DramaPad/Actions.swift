@@ -18,10 +18,19 @@ final class Actions {
 
     private static var cursor: CGPoint { CGEvent(source: nil)?.location ?? .zero }
 
-    private func post(_ event: CGEvent?) { event?.post(tap: .cghidEventTap) }
+    /// 打在自发事件上的标记，KeyTap 据此区分「我们模拟的点击」和「用户自己的点击」。
+    static let marker: Int64 = 0x44_52_4D_50   // "DRMP"
 
-    private func mouse(_ type: CGEventType, at p: CGPoint) {
-        post(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left))
+    private func post(_ event: CGEvent?) {
+        guard let event else { return }
+        event.setIntegerValueField(.eventSourceUserData, value: Self.marker)
+        event.post(tap: .cghidEventTap)
+    }
+
+    private func mouse(_ type: CGEventType, at p: CGPoint, clickState: Int64 = 1) {
+        let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)
+        e?.setIntegerValueField(.mouseEventClickState, value: clickState)
+        post(e)
     }
 
     private func moveCursor(_ p: CGPoint) { CGWarpMouseCursorPosition(p) }
@@ -122,20 +131,126 @@ final class Actions {
         after(0.12, step)
     }
 
-    // MARK: - 单击
+    // MARK: - 单击 / 双击
 
-    private func click(_ ratio: CGPoint) {
-        guard let f = Mirror.frame() else { return }
+    /// 把光标挪到 p 并发一个移动事件，稍等再按下。
+    /// 只瞬移光标就立刻按下，iPhone 镜像还没同步到新位置，点击会落在旧位置：
+    /// 画面中心/非中心这种大区域看不出来，左上角 < 这种小按钮就会点空（实测）。
+    private func moveThenPress(_ p: CGPoint, _ press: @escaping () -> Void) {
+        moveCursor(p)
+        post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left))
+        after(profile.clickSettle, press)
+    }
+
+    private func click(_ ratio: CGPoint, in f: CGRect, then done: (() -> Void)? = nil) {
         let p = point(ratio, in: f)
         let saved = Self.cursor
-        moveCursor(p)
-        mouse(.leftMouseDown, at: p)
-        after(0.05) {
-            self.mouse(.leftMouseUp, at: p)
-            self.after(0.05) { self.moveCursor(saved) }
+        moveThenPress(p) {
+            self.mouse(.leftMouseDown, at: p)
+            self.after(0.05) {
+                self.mouse(.leftMouseUp, at: p)
+                self.after(0.05) {
+                    self.moveCursor(saved)
+                    done?()
+                }
+            }
         }
     }
 
-    func togglePlay() { click(profile.playPoint) }
-    func toggleClean() { click(profile.cleanPoint) }
+    /// 模拟双击：节奏接近人手（按住 ~90ms、间隔 ~150ms），第二下带 clickState = 2。
+    /// 太快的节奏（40ms/80ms）实测会被 iPhone 当成两次单击。
+    private func doubleClick(_ ratio: CGPoint, in f: CGRect, then done: (() -> Void)? = nil) {
+        let p = point(ratio, in: f)
+        let saved = Self.cursor
+        let hold = profile.doubleClickHold, gap = profile.doubleClickGap
+        moveThenPress(p) {
+        self.mouse(.leftMouseDown, at: p, clickState: 1)
+        self.after(hold) {
+            self.mouse(.leftMouseUp, at: p, clickState: 1)
+            self.after(gap) {
+                self.mouse(.leftMouseDown, at: p, clickState: 2)
+                self.after(hold) {
+                    self.mouse(.leftMouseUp, at: p, clickState: 2)
+                    self.after(0.05) {
+                        self.moveCursor(saved)
+                        done?()
+                    }
+                }
+            }
+        }
+        }
+    }
+
+    /// 取镜像窗口并顺手更新横竖屏状态。
+    private func currentFrame() -> CGRect? {
+        guard let f = Mirror.frame() else { return nil }
+        MirrorState.shared.updateOrientation(f)
+        return f
+    }
+
+    // MARK: - 暂停 / 清屏 / 全屏
+
+    private var toggling = false
+
+    /// 竖屏：单击中部。横屏全屏按 landscapePauseMode：
+    /// - double：总是双击中心（不唤出工具栏）
+    /// - auto：工具栏隐藏时双击，显示时单击
+    /// - show：工具栏显示时单击；隐藏时先单击唤出工具栏，稍等再单击暂停按钮
+    func togglePlay() {
+        guard let f = currentFrame() else { return }
+        guard Mirror.isLandscape(f) else { return click(profile.playPoint, in: f) }
+        guard !toggling else { return }
+        let tracker = ToolbarTracker.shared
+        let mode = profile.landscapePauseMode
+        dpLog.notice("space: mode=\(mode, privacy: .public) visible=\(tracker.visible) hold=\(self.profile.doubleClickHold) gap=\(self.profile.doubleClickGap)")
+        if mode == "double" || (mode == "auto" && !tracker.visible) {
+            toggling = true
+            doubleClick(profile.landscapePlayPoint, in: f) { self.toggling = false }
+            tracker.togglePause(showToolbar: false)
+            return
+        }
+        if tracker.visible {
+            click(profile.landscapePlayPoint, in: f)
+            tracker.togglePause()
+            return
+        }
+        toggling = true
+        tracker.show()
+        click(profile.landscapePlayPoint, in: f) {
+            self.after(self.profile.toolbarShowDelay) {
+                defer { self.toggling = false }
+                guard let f = Mirror.frame(), Mirror.isLandscape(f) else { return }
+                self.click(self.profile.landscapePlayPoint, in: f)
+                tracker.togglePause()
+            }
+        }
+    }
+
+    /// 竖屏：点右下角清屏按钮。横屏全屏：单击非中心区域，切换工具栏显示。
+    func toggleClean() {
+        guard let f = currentFrame() else { return }
+        guard Mirror.isLandscape(f) else { return click(profile.cleanPoint, in: f) }
+        click(profile.landscapeCleanPoint, in: f)
+        ToolbarTracker.shared.toggleVisible()
+    }
+
+    /// 竖屏：点「全屏观看」进入横屏全屏。
+    /// 横屏：不依赖工具栏估计（在它自动隐藏的边界上容易判断错），直接点左上角 <：
+    /// 工具栏显示时这一下就退出；隐藏时这一下只把工具栏唤出。等一会儿若窗口仍是横屏，再点一次 <。
+    func toggleFullscreen() {
+        guard let f = currentFrame() else { return }
+        guard Mirror.isLandscape(f) else { return click(profile.fullscreenPoint, in: f) }
+        ToolbarTracker.shared.show()
+        click(profile.exitFullscreenPoint, in: f) {
+            self.after(self.profile.exitRetryDelay) {
+                // 已转回竖屏就别再点：竖屏左上角是返回剧集列表
+                guard let f = Mirror.frame(), Mirror.isLandscape(f) else {
+                    dpLog.notice("exit fullscreen: done in one click")
+                    return
+                }
+                dpLog.notice("exit fullscreen: still landscape, clicking < again")
+                self.click(self.profile.exitFullscreenPoint, in: f)
+            }
+        }
+    }
 }

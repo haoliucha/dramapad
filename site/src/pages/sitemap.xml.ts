@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
 			? `\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${abs(zh)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${abs(en)}"/>`
 			: "";
 		const vid = p.path === "/" || p.path === "/en"
-			? `\n    <video:video>\n      <video:thumbnail_loc>${abs("/demo/poster.jpg")}</video:thumbnail_loc>\n      <video:title>${esc(p.path === "/" ? "剧控演示：在 Mac 上用键盘刷红果短剧" : "DramaPad demo")}</video:title>\n      <video:description>${esc(p.path === "/" ? "35 秒真实录屏：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、F 清屏。" : "35-second screen recording of DramaPad controlling Hongguo in iPhone Mirroring.")}</video:description>\n      <video:content_loc>${abs("/demo/demo.mp4")}</video:content_loc>\n      <video:duration>35</video:duration>\n      <video:publication_date>2026-12-04</video:publication_date>\n    </video:video>`
+			? `\n    <video:video>\n      <video:thumbnail_loc>${abs("/demo/poster.jpg")}</video:thumbnail_loc>\n      <video:title>${esc(p.path === "/" ? "剧控演示：在 Mac 上用键盘刷红果短剧" : "DramaPad demo")}</video:title>\n      <video:description>${esc(p.path === "/" ? "35 秒真实录屏：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、清屏。" : "35-second screen recording of DramaPad controlling Hongguo in iPhone Mirroring.")}</video:description>\n      <video:content_loc>${abs("/demo/demo.mp4")}</video:content_loc>\n      <video:duration>35</video:duration>\n      <video:publication_date>2026-12-04</video:publication_date>\n    </video:video>`
 			: "";
 		return `  <url>\n    <loc>${abs(p.path)}</loc>\n    <lastmod>${p.updated}</lastmod>\n    <priority>${p.priority.toFixed(1)}</priority>${alts}${vid}\n  </url>`;
 	});

@@ -19,6 +19,9 @@ enum Mirror {
         return axFrame(pid: app.processIdentifier) ?? windowListFrame(pid: app.processIdentifier)
     }
 
+    /// 窗口比高宽 = 横屏（视频点了「全屏观看」后，iPhone 镜像窗口会跟着转成横向）。
+    static func isLandscape(_ f: CGRect) -> Bool { f.width > f.height }
+
     private static func axFrame(pid: pid_t) -> CGRect? {
         let axApp = AXUIElementCreateApplication(pid)
         var winRef: CFTypeRef?
@@ -66,8 +69,18 @@ final class MirrorState: ObservableObject {
 
     @Published private(set) var isFront = false
     @Published private(set) var isRunning = false
+    @Published private(set) var isLandscape = false
 
     var onFrontChange: ((Bool) -> Void)?
+
+    /// 用最新的窗口尺寸更新横竖屏；方向变了就重置工具栏估计。
+    func updateOrientation(_ frame: CGRect? = Mirror.frame()) {
+        guard let frame else { return }
+        let landscape = Mirror.isLandscape(frame)
+        guard landscape != isLandscape else { return }
+        isLandscape = landscape
+        ToolbarTracker.shared.reset()
+    }
 
     func start() {
         let nc = NSWorkspace.shared.notificationCenter

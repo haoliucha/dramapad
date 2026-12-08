@@ -27,6 +27,25 @@ struct AppProfile: Codable, Equatable, Identifiable {
     var cleanPoint = CGPoint(x: 0.862, y: 0.912) // 右下角清屏按钮
     var holdPoint = CGPoint(x: 0.85, y: 0.5)     // 长按右侧 = 2 倍速
 
+    // 全屏：竖屏下横屏视频下方的「全屏观看」；横屏下左上角返回箭头（工具栏显示时才有）
+    var fullscreenPoint = CGPoint(x: 0.5, y: 0.628)
+    // 注意：比例是相对辅助功能读到的窗口框，它比可见窗口高出顶部约 37pt 的隐藏标题栏，
+    // 所以不能直接用截图里量的比例（实测按截图量的 (0.12, 0.11) 会点到状态栏）
+    var exitFullscreenPoint = CGPoint(x: 0.135, y: 0.197)
+
+    // 横屏全屏：工具栏显示时单击中心 = 暂停/播放，隐藏时先单击唤出再单击；单击非中心 = 切换工具栏
+    var landscapePlayPoint = CGPoint(x: 0.5, y: 0.5)
+    var landscapeCleanPoint = CGPoint(x: 0.35, y: 0.3)
+    var landscapeCenterRadius: Double = 0.12     // 中心区半径（窗口宽高比例）
+    var toolbarAutoHide: Double = 4.3            // 工具栏显示后自动隐藏的秒数（播放、暂停都一样，实测 4~5 秒）
+    var toolbarVisibleOnEnter = false            // 刚进入横屏时工具栏是否显示
+    var landscapePauseMode = "auto"              // double / auto / show，见 Actions.togglePlay
+    var doubleClickHold: Double = 0.09           // 双击每下按住多久
+    var doubleClickGap: Double = 0.15            // 双击两下之间的间隔
+    var clickSettle: Double = 0.12               // 点击前先移动光标并等待，让 iPhone 镜像同步指针位置
+    var exitRetryDelay: Double = 0.7             // 退出全屏：第一次点 < 唤出工具栏后，等多久再点第二下（实测 0.6 可用、0.35 太快）
+    var toolbarShowDelay: Double = 0.8           // 唤出工具栏后等多久再点暂停按钮
+
     static let hongguo = AppProfile(id: "hongguo", name: "红果短剧")
 }
 
@@ -37,7 +56,6 @@ final class Settings: ObservableObject {
     private enum Key {
         static let enabled = "enabled"
         static let showConsole = "showConsole"
-        static let dockLeft = "dockLeft"
         static let showSystemKeys = "showSystemKeys"
         static let onboarded = "onboarded"
     }
@@ -46,7 +64,6 @@ final class Settings: ObservableObject {
 
     @Published var enabled: Bool { didSet { ud.set(enabled, forKey: Key.enabled) } }
     @Published var showConsole: Bool { didSet { ud.set(showConsole, forKey: Key.showConsole) } }
-    @Published var dockLeft: Bool { didSet { ud.set(dockLeft, forKey: Key.dockLeft) } }
     @Published var showSystemKeys: Bool { didSet { ud.set(showSystemKeys, forKey: Key.showSystemKeys) } }
     @Published var onboarded: Bool { didSet { ud.set(onboarded, forKey: Key.onboarded) } }
 
@@ -54,19 +71,31 @@ final class Settings: ObservableObject {
     let longPress: TimeInterval = 0.3
     let mouseNextButton: Int64 = 3      // MX Master 后退侧键
     let mousePrevButton: Int64 = 4      // MX Master 前进侧键
-    var profile: AppProfile = .hongguo
+    /// 当前 App 的参数。横屏的计时参数可用 `defaults write com.hidawnllc.dramapad <key> <秒>` 临时覆盖，
+    /// 每次读取都生效，方便实测校准而不用重新打包（重新打包会让辅助功能授权失效）。
+    var profile: AppProfile {
+        var p = AppProfile.hongguo
+        if let v = ud.object(forKey: "toolbarShowDelay") as? Double { p.toolbarShowDelay = v }
+        if let v = ud.object(forKey: "toolbarAutoHide") as? Double { p.toolbarAutoHide = v }
+        if let v = ud.object(forKey: "exitRetryDelay") as? Double { p.exitRetryDelay = v }
+        if let v = ud.object(forKey: "clickSettle") as? Double { p.clickSettle = v }
+        if let x = ud.object(forKey: "exitFullscreenX") as? Double,
+           let y = ud.object(forKey: "exitFullscreenY") as? Double { p.exitFullscreenPoint = CGPoint(x: x, y: y) }
+        if let v = ud.object(forKey: "doubleClickHold") as? Double { p.doubleClickHold = v }
+        if let v = ud.object(forKey: "doubleClickGap") as? Double { p.doubleClickGap = v }
+        if let v = ud.string(forKey: "landscapePauseMode") { p.landscapePauseMode = v }
+        return p
+    }
 
     private init() {
         ud.register(defaults: [
             Key.enabled: true,
             Key.showConsole: true,
-            Key.dockLeft: false,
             Key.showSystemKeys: true,
             Key.onboarded: false,
         ])
         enabled = ud.bool(forKey: Key.enabled)
         showConsole = ud.bool(forKey: Key.showConsole)
-        dockLeft = ud.bool(forKey: Key.dockLeft)
         showSystemKeys = ud.bool(forKey: Key.showSystemKeys)
         onboarded = ud.bool(forKey: Key.onboarded)
     }

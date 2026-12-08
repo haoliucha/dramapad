@@ -17,7 +17,7 @@ final class KeyTap {
 
     private enum Code {
         static let left: Int64 = 123, right: Int64 = 124, down: Int64 = 125, up: Int64 = 126
-        static let space: Int64 = 49, f: Int64 = 3, m: Int64 = 46
+        static let space: Int64 = 49, f: Int64 = 3, c: Int64 = 8, m: Int64 = 46, slash: Int64 = 44
     }
 
     var isRunning: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
@@ -26,7 +26,7 @@ final class KeyTap {
     @discardableResult
     func start() -> Bool {
         if tap != nil { return true }
-        let types: [CGEventType] = [.keyDown, .keyUp, .otherMouseDown, .otherMouseUp]
+        let types: [CGEventType] = [.keyDown, .keyUp, .otherMouseDown, .otherMouseUp, .leftMouseDown]
         let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
         guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap,
                                         place: .headInsertEventTap,
@@ -80,8 +80,23 @@ final class KeyTap {
 
         guard settings.enabled, MirrorState.shared.isFront else { return false }
 
+        // 用户自己点镜像窗口：只观察、不吞，用来修正横屏工具栏的估计
+        if type == .leftMouseDown {
+            observeClick(event)
+            return false
+        }
+
         if type == .keyDown || type == .keyUp {
             let fl = event.flags
+            // ?（Shift + /）：开关按键说明。要在下面「带修饰键就放行」之前判断
+            if event.getIntegerValueField(.keyboardEventKeycode) == Code.slash,
+               fl.contains(.maskShift), settings.showConsole,
+               !fl.contains(.maskCommand), !fl.contains(.maskAlternate), !fl.contains(.maskControl) {
+                if type == .keyDown, event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
+                    ConsoleController.shared.model.toggleHelp()
+                }
+                return true
+            }
             if fl.contains(.maskCommand) || fl.contains(.maskAlternate) ||
                 fl.contains(.maskControl) || fl.contains(.maskShift) { return false }
             let code = event.getIntegerValueField(.keyboardEventKeycode)
@@ -99,6 +114,9 @@ final class KeyTap {
                 if down && !isRepeat { Remote.perform(.play) }
                 return true
             case Code.f:
+                if down && !isRepeat { Remote.perform(.fullscreen) }
+                return true
+            case Code.c:
                 if down && !isRepeat { Remote.perform(.clean) }
                 return true
             case Code.right:
@@ -121,8 +139,24 @@ final class KeyTap {
         return false
     }
 
+    private func observeClick(_ event: CGEvent) {
+        let tagged = event.getIntegerValueField(.eventSourceUserData) == Actions.marker
+        dpLog.notice("leftMouseDown tagged=\(tagged) clickState=\(event.getIntegerValueField(.mouseEventClickState))")
+        guard !tagged else { return }
+        let p = event.location
+        let clickState = event.getIntegerValueField(.mouseEventClickState)
+        // 查窗口位置要走辅助功能接口，放到回调之后做，不拖慢点击本身
+        DispatchQueue.main.async {
+            guard let f = Mirror.frame() else { return }
+            MirrorState.shared.updateOrientation(f)
+            guard Mirror.isLandscape(f), f.contains(p) else { return }
+            let ratio = CGPoint(x: (p.x - f.minX) / f.width, y: (p.y - f.minY) / f.height)
+            ToolbarTracker.shared.userClicked(at: ratio, clickState: clickState)
+        }
+    }
+
     /// 短按 →：快进 N 秒；按住 →：2 倍速，松开恢复。
-    private func handleRight(down: Bool, isRepeat: Bool) {
+    func handleRight(down: Bool, isRepeat: Bool) {
         let model = ConsoleController.shared.model
         if down {
             guard !isRepeat, rightTimer == nil else { return }
@@ -144,7 +178,7 @@ final class KeyTap {
     }
 
     /// 短按 ←：后退 N 秒；按住 ←：每 0.6 秒后退一次。
-    private func handleLeft(down: Bool, isRepeat: Bool) {
+    func handleLeft(down: Bool, isRepeat: Bool) {
         let model = ConsoleController.shared.model
         if down {
             guard !isRepeat, leftTimer == nil else { return }
@@ -193,12 +227,17 @@ enum Remote {
         case .down:
             Actions.shared.swipe(1)
             model.swipeCount += 1
+            model.paused = false
         case .up:
             Actions.shared.swipe(-1)
+            model.paused = false
         case .play:
             Actions.shared.togglePlay()
+            model.paused.toggle()
         case .clean:
             Actions.shared.toggleClean()
+        case .fullscreen:
+            Actions.shared.toggleFullscreen()
         case .right:
             Actions.shared.seek(1)
         case .left:

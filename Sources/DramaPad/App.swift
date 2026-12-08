@@ -53,12 +53,8 @@ struct MenuContent: View {
             Divider()
         }
         Toggle("启用快捷键    ⌃⌥M", isOn: $settings.enabled)
-        Toggle("显示控制台", isOn: $settings.showConsole)
-        Picker("控制台位置", selection: $settings.dockLeft) {
-            Text("镜像窗口右侧").tag(false)
-            Text("镜像窗口左侧").tag(true)
-        }
-        Toggle("控制台里显示 ⌘ 系统快捷键", isOn: $settings.showSystemKeys)
+        Toggle("显示手柄", isOn: $settings.showConsole)
+        Toggle("手柄上显示 ⌘ 系统快捷键", isOn: $settings.showSystemKeys)
         Divider()
         Text("当前 App：\(settings.profile.name)")
         Divider()
@@ -75,9 +71,18 @@ struct MenuContent: View {
 enum Permissions {
     static var trusted: Bool { AXIsProcessTrusted() }
 
+    private static var prompted = false
+
+    /// 第一次：只弹系统授权框（它会把剧控加进「辅助功能」列表，框里的「打开系统设置」会顺手关掉它）。
+    /// 不再同时自己打开系统设置：否则用户在设置里授权完，系统框还留在屏幕上，只能点「拒绝」关掉。
+    /// 之后再点（系统可能不再弹框）：直接打开系统设置。
     static func requestAccessibility() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+        if !prompted {
+            prompted = true
+            let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+            _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+            return
+        }
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }

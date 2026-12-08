@@ -4,7 +4,7 @@
 
 官网：<https://dramapad.hidawnllc.com> · 下载：[最新版本](https://github.com/haoliucha/dramapad/releases/latest) · [English](#english)
 
-![剧控演示：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、F 清屏](docs/demo/demo.gif)
+![剧控演示：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、清屏](docs/demo/demo.gif)
 
 
 | 按键 | 作用 |
@@ -14,7 +14,9 @@
 | 按住 → | 2 倍速，松开恢复 |
 | 按住 ← | 连续后退 |
 | 空格 | 暂停 / 播放 |
-| F | 清屏 |
+| C | 清屏（横屏全屏时：显示 / 隐藏工具栏） |
+| F | 横屏视频进入 / 退出全屏 |
+| ? | 显示 / 隐藏按键说明（手柄外侧的引线标注；鼠标停在按键上也会显示） |
 | 鼠标侧键 | 上一集 / 下一集 |
 | ⌃⌥M | 暂停所有快捷键（在 iPhone 里打字时用） |
 
@@ -54,7 +56,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
 - `Sources/DramaPad/`：App 源码（Swift / SwiftUI）
   - `Actions.swift`：把按键翻译成 iPhone 镜像能识别的滚动、点击和拖动
   - `KeyTap.swift`：全局拦截按键和鼠标侧键
-  - `Console.swift`：遥控器控制台面板
+  - `Console.swift`：贴在镜像窗口旁的手柄面板（竖屏底座 / 横屏左右手柄）
   - `Settings.swift`：参数与默认值（按红果短剧实测）
 - `scripts/`：打包脚本、DMG、图标生成
 - `site/`：官网源码（Astro，部署到 Cloudflare，见 `.github/workflows/site.yml`）
@@ -73,7 +75,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
 
 ## English
 
-**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, F to clear the screen. No network access, no keystroke logging.
+**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, C to clear the screen, F to enter or leave fullscreen for landscape videos. No network access, no keystroke logging.
 
 Requirements: macOS 15+, iOS 18+, iPhone Mirroring (not available in the EU). Download the DMG from [Releases](https://github.com/haoliucha/dramapad/releases/latest); because the app is not notarized yet, open it once via System Settings › Privacy & Security › Open Anyway, then grant Accessibility access when asked.
 

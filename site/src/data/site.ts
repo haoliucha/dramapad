@@ -35,7 +35,9 @@ export const keys = [
 	{ key: "←", zh: "后退一小段；按住连续后退", en: "Go back; hold to keep rewinding" },
 	{ key: "按住 →", keyEn: "Hold →", zh: "2 倍速播放，松开恢复", en: "2× speed while held" },
 	{ key: "空格", keyEn: "Space", zh: "暂停 / 继续", en: "Pause / play" },
-	{ key: "F", zh: "清屏，只看画面", en: "Clear the screen" },
+	{ key: "C", zh: "清屏，只看画面；横屏全屏时显示 / 隐藏工具栏", en: "Clear the screen; in landscape fullscreen, show / hide the toolbar" },
+	{ key: "F", zh: "横屏视频进入 / 退出全屏", en: "Enter / exit fullscreen for landscape videos" },
+	{ key: "?", zh: "显示 / 隐藏按键说明（鼠标停在手柄按键上也会显示）", en: "Show / hide the key guide (also shown when you hover a key)" },
 	{ key: "鼠标侧键", keyEn: "Mouse side buttons", zh: "上一集 / 下一集", en: "Previous / next episode" },
 	{ key: "⌃⌥M", zh: "暂停 / 恢复所有快捷键（在任何 App 里都生效；在 iPhone 里打字时用）", en: "Turn all shortcuts off or on (works in any app)" },
 ] as const;
