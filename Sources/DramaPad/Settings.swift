@@ -25,7 +25,9 @@ struct AppProfile: Codable, Equatable, Identifiable {
     // 点击位置
     var playPoint = CGPoint(x: 0.5, y: 0.45)     // 单击中部 = 暂停/播放
     var cleanPoint = CGPoint(x: 0.862, y: 0.912) // 右下角清屏按钮
-    var holdPoint = CGPoint(x: 0.85, y: 0.5)     // 长按右侧 = 2 倍速
+    // 长按右侧 = 2 倍速。按住 → 期间鼠标一直停在这里，所以贴右边缘、偏上，
+    // 避开画面中央和右侧下方的点赞 / 收藏 / 分享按钮列
+    var holdPoint = CGPoint(x: 0.95, y: 0.35)
 
     // 全屏：竖屏下横屏视频下方的「全屏观看」；横屏下左上角返回箭头（工具栏显示时才有）
     var fullscreenPoint = CGPoint(x: 0.5, y: 0.628)
@@ -79,6 +81,8 @@ final class Settings: ObservableObject {
         if let v = ud.object(forKey: "toolbarAutoHide") as? Double { p.toolbarAutoHide = v }
         if let v = ud.object(forKey: "exitRetryDelay") as? Double { p.exitRetryDelay = v }
         if let v = ud.object(forKey: "clickSettle") as? Double { p.clickSettle = v }
+        if let x = ud.object(forKey: "holdX") as? Double { p.holdPoint.x = x }
+        if let y = ud.object(forKey: "holdY") as? Double { p.holdPoint.y = y }
         if let x = ud.object(forKey: "exitFullscreenX") as? Double,
            let y = ud.object(forKey: "exitFullscreenY") as? Double { p.exitFullscreenPoint = CGPoint(x: x, y: y) }
         if let v = ud.object(forKey: "doubleClickHold") as? Double { p.doubleClickHold = v }

@@ -227,26 +227,20 @@ struct HandleLayout {
     var face: CGPoint? {
         let a = area
         switch side {
-        case .right: return CGPoint(x: (a.minX + (a.width - 3 * b) / 2).rounded(), y: (a.minY + (a.height - (3 * b + 36)) / 2).rounded())
+        case .right: return CGPoint(x: (a.minX + (a.width - 3 * b) / 2).rounded(), y: (a.minY + (a.height - 3 * b) / 2).rounded())
         case .bottom, .top: return CGPoint(x: a.maxX - 16 - 3 * b, y: dpad!.y)
         case .left: return nil
         }
     }
 
-    /// ? 按钮中心
+    /// ? 按钮中心：四键围出的中心格，和十字键中心的开关左右对称
     var help: CGPoint? {
         guard let f = face else { return nil }
-        switch side {
-        case .right: return CGPoint(x: f.x + 1.5 * b, y: f.y + 3 * b + 25)
-        case .bottom, .top:
-            let d = dpad!
-            return CGPoint(x: ((d.x + 3 * b + f.x) / 2).rounded(), y: area.minY + (side == .bottom ? 79 : 25))
-        case .left: return nil
-        }
+        return CGPoint(x: f.x + 1.5 * b, y: f.y + 1.5 * b)
     }
 
     /// 每颗键引线的起点与走向（局部坐标）。线从键的边缘出发，沿「车道」水平走到手柄外沿。
-    /// 车道彼此错开一格左右；→ 和 C 先往上绕到键组上方，中心开关和 ? 往下绕到键组下方，免得穿过别的键。
+    /// 车道彼此错开一格左右；→ 和 C 先往上绕到键组上方，两个中心键（开关、?）从键后往下穿到键组下方再出去。
     func anchors(showCmd: Bool) -> [CalloutAnchor] {
         var out: [CalloutAnchor] = []
         let up: CGFloat = landscape ? 0.6 : 0.25
@@ -270,12 +264,7 @@ struct HandleLayout {
                 out.append(CalloutAnchor(id: .cmd, start: CGPoint(x: f.x + 3 * b, y: f.y + 1.5 * b), lane: f.y + 1.5 * b, right: true))
             }
             if let h = help {
-                let s = CGPoint(x: h.x + 11, y: h.y)
-                if landscape {
-                    out.append(CalloutAnchor(id: .help, start: s, lane: h.y, right: true))
-                } else {
-                    out.append(CalloutAnchor(id: .help, start: s, via: [CGPoint(x: h.x + 30, y: h.y)], lane: below(f.y), right: true))
-                }
+                out.append(CalloutAnchor(id: .help, start: h, lane: below(f.y), right: true))
             }
         }
         return out
@@ -571,29 +560,29 @@ final class ConsoleController {
 
 struct PadTheme {
     var shellOn: Color, edge: Color, ink: Color, sub: Color
-    var cross: Color, crossInk: Color, crossDown: Color, hub: Color
-    var key: Color, keyInk: Color, keyDown: Color, keyEdge: Color, keyChip: Color
-    var space = Color(hex: 0x2FBF9A), spaceInk = Color(hex: 0x04291F), spaceDown = Color(hex: 0x25A584)
-    var charge: Color, ledOff: Color, small: Color
+    var cross: Color, crossInk: Color, crossDown: Color
+    var key: Color, keyInk: Color, keyDown: Color, keyEdge: Color, edgeWidth: CGFloat, keyChip: Color
+    var space = Color(hex: 0x2FBF9A), spaceInk = Color(hex: 0x04291F)
+    var charge: Color, switchOff: Color, small: Color
     var pop: Color, popInk: Color, capPop: Color, popEdge: Color
 
     static let dark = PadTheme(
         shellOn: .black.opacity(0.18), edge: .white.opacity(0.22),
         ink: Color(hex: 0xF4EFEA), sub: Color(hex: 0xB5ADA6),
-        cross: Color(hex: 0xFF8357), crossInk: Color(hex: 0x2A1206), crossDown: Color(hex: 0xE2693E), hub: Color(hex: 0xD9653D),
-        key: .white.opacity(0.13), keyInk: Color(hex: 0xF4EFEA), keyDown: .white.opacity(0.26),
-        keyEdge: .white.opacity(0.16), keyChip: Color(hex: 0x5A5550),
-        charge: Color(hex: 0x9FE3CF), ledOff: Color(hex: 0x6B6560), small: .white.opacity(0.12),
+        cross: Color(hex: 0xFF8357), crossInk: Color(hex: 0x2A1206), crossDown: Color(hex: 0xE2693E),
+        key: Color(red: 62/255, green: 60/255, blue: 58/255, opacity: 0.94), keyInk: Color(hex: 0xF4EFEA),
+        keyDown: Color(hex: 0x57534F), keyEdge: .white.opacity(0.18), edgeWidth: 0.5, keyChip: Color(hex: 0x5A5550),
+        charge: Color(hex: 0x9FE3CF), switchOff: .black.opacity(0.45), small: .white.opacity(0.12),
         pop: Color(red: 40/255, green: 37/255, blue: 35/255, opacity: 0.96), popInk: Color(hex: 0xF4EFEA),
         capPop: Color(hex: 0x4A4642), popEdge: .white.opacity(0.14))
 
     static let light = PadTheme(
         shellOn: .white.opacity(0.16), edge: .white.opacity(0.55),
         ink: Color(hex: 0x2A2522), sub: Color(hex: 0x6B625C),
-        cross: Color(hex: 0xFF8357), crossInk: Color(hex: 0x2A1206), crossDown: Color(hex: 0xE2693E), hub: Color(hex: 0xD9653D),
-        key: .white.opacity(0.85), keyInk: Color(hex: 0x2A2522), keyDown: Color(hex: 0xE2DACF),
-        keyEdge: .black.opacity(0.12), keyChip: Color(hex: 0xE4DED6),
-        charge: Color(hex: 0xBDEEDF), ledOff: Color(hex: 0xC9C2BA), small: .black.opacity(0.06),
+        cross: Color(hex: 0xFF8357), crossInk: Color(hex: 0x2A1206), crossDown: Color(hex: 0xE2693E),
+        key: .white.opacity(0.94), keyInk: Color(hex: 0x2A2522), keyDown: Color(hex: 0xE2DACF),
+        keyEdge: .black.opacity(0.16), edgeWidth: 1, keyChip: Color(hex: 0xE4DED6),
+        charge: Color(hex: 0xBDEEDF), switchOff: Color(red: 110/255, green: 110/255, blue: 116/255, opacity: 0.85), small: .black.opacity(0.06),
         pop: Color(red: 1, green: 253/255, blue: 250/255, opacity: 0.98), popInk: Color(hex: 0x2A2522),
         capPop: Color(hex: 0xECE7E0), popEdge: .black.opacity(0.10))
 
@@ -646,7 +635,7 @@ struct HandleView: View {
                 .opacity(idle ? 0 : 1)
             if let d = lay.dpad { DPad(b: lay.b).offset(x: d.x, y: d.y) }
             if let f = lay.face { FaceButtons(b: lay.b).offset(x: f.x, y: f.y) }
-            if let h = lay.help { HelpButton().offset(x: h.x - 11, y: h.y - 11) }
+            if let h = lay.help { HelpButton().offset(x: h.x - HelpButton.size / 2, y: h.y - HelpButton.size / 2) }
         }
         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         .contentShape(shape)
@@ -758,21 +747,22 @@ struct DPad: View {
             settings.enabled.toggle()
             if !settings.enabled { KeyTap.shared.reset() }
         } label: {
-            ZStack {
-                Circle().fill(t.hub)
-                if settings.enabled {
-                    Circle().fill(t.space).frame(width: 7, height: 7)
-                } else {
-                    Circle().strokeBorder(t.ledOff, lineWidth: 1.5).frame(width: 7, height: 7)
-                }
+            // 和系统设置里的开关同一个样子：圆钮在右、轨道薄荷 = 开；圆钮在左、轨道变灰 = 关
+            ZStack(alignment: settings.enabled ? .trailing : .leading) {
+                Capsule().fill(settings.enabled ? t.space : t.switchOff)
+                Circle().fill(.white)
+                    .overlay(Circle().strokeBorder(.black.opacity(0.18), lineWidth: 0.5))
+                    .frame(width: 10, height: 10)
+                    .padding(2)
             }
-            .frame(width: 14, height: 14)
-            .contentShape(Circle())
+            .frame(width: 24, height: 14)
+            .animation(.easeOut(duration: 0.15), value: settings.enabled)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { model.hover(.hub, $0) }
         .opacity(settings.enabled && !model.active ? 0.2 : 1)
-        .offset(x: b + (b - 14) / 2, y: b + (b - 14) / 2)
+        .offset(x: b + (b - 24) / 2, y: b + (b - 14) / 2)
     }
 }
 
@@ -829,8 +819,8 @@ struct FaceButtons: View {
                      x: CGFloat, y: CGFloat, w: CGFloat) -> some View {
         let down = model.pressed == k
         let isSpace = k == .play
-        let bg = isSpace ? (down ? t.spaceDown : t.space) : (down ? t.keyDown : t.key)
-        let ink = isSpace ? t.spaceInk : t.keyInk
+        let bg = isSpace ? (down ? t.space : t.key) : (down ? t.keyDown : t.key)
+        let ink = isSpace && down ? t.spaceInk : t.keyInk
         return KeyCapView(bg: bg, ink: ink, down: down, radius: isSpace ? 10 : 11) {
             icon.view.offset(y: -5)
             Text(letter).font(.system(size: 10, weight: .bold)).opacity(0.85)
@@ -873,7 +863,7 @@ struct KeyCapView<Content: View>: View {
             .foregroundStyle(ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(shape.fill(bg))
-            .overlay(shape.strokeBorder(t.keyEdge, lineWidth: 0.5))
+            .overlay(shape.strokeBorder(t.keyEdge, lineWidth: t.edgeWidth))
             .scaleEffect(down ? 0.94 : 1)
             .animation(.easeOut(duration: 0.08), value: down)
             .contentShape(shape)
@@ -891,15 +881,17 @@ struct HelpButton: View {
             Text("?")
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(model.showHelp ? t.spaceInk : t.keyInk)
-                .frame(width: 22, height: 22)
+                .frame(width: HelpButton.size, height: HelpButton.size)
                 .background(Circle().fill(model.showHelp ? t.space : t.key))
-                .overlay(Circle().strokeBorder(t.keyEdge, lineWidth: 0.5))
+                .overlay(Circle().strokeBorder(t.keyEdge, lineWidth: t.edgeWidth))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .onHover { model.hover(.help, $0) }
-        .opacity(model.active ? 1 : 0)
+        .opacity(model.active || model.showHelp ? 1 : 0.2)
     }
+
+    static let size: CGFloat = 20
 }
 
 // MARK: - 图标（按设计稿的 14×14 线稿画）
