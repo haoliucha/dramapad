@@ -16,6 +16,8 @@
 | 空格 | 暂停 / 播放 |
 | C | 清屏（横屏全屏时：显示 / 隐藏工具栏） |
 | F | 横屏视频进入 / 退出全屏 |
+| Enter | 在首页推荐里点「观看完整短剧」，进入这部剧 |
+| Esc | 返回上一页；横屏全屏时先退出全屏 |
 | ? | 显示 / 隐藏按键说明（手柄外侧的引线标注；鼠标停在按键上也会显示） |
 | 鼠标侧键 | 上一集 / 下一集 |
 | ⌃⌥M | 暂停所有快捷键（在 iPhone 里打字时用） |
@@ -75,7 +77,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
 
 ## English
 
-**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, C to clear the screen, F to enter or leave fullscreen for landscape videos. No network access, no keystroke logging.
+**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, C to clear the screen, F to enter or leave fullscreen for landscape videos, Enter to open the full drama from the feed, Esc to go back. No network access, no keystroke logging.
 
 Requirements: macOS 15+, iOS 18+, iPhone Mirroring (not available in the EU). Download the DMG from [Releases](https://github.com/haoliucha/dramapad/releases/latest); because the app is not notarized yet, open it once via System Settings › Privacy & Security › Open Anyway, then grant Accessibility access when asked.
 

@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-enum PadKey: Hashable { case up, down, left, right, play, clean, fullscreen }
+enum PadKey: Hashable { case up, down, left, right, play, clean, fullscreen, back }
 
-/// 有说明引线的东西：七颗键，加上中心开关、⌘ 和 ?。
+/// 有说明引线的东西：八颗键，加上中心开关、⌘ 和 ?。
 enum CalloutID: Hashable {
     case key(PadKey), hub, cmd, help
 
@@ -12,6 +12,7 @@ enum CalloutID: Hashable {
         switch self {
         case .key(.up): ("上一集", "↑")
         case .key(.down): ("下一集", "↓")
+        case .key(.back): (landscape ? "退出全屏" : "返回", "Esc")
         case .key(.left): ("后退 · 按住连退", "←")
         case .key(.right): ("快进 · 按住 2×", "→")
         case .key(.play): ("暂停 / 播放", "space")
@@ -248,7 +249,9 @@ struct HandleLayout {
         if let d = dpad {
             out += [
                 CalloutAnchor(id: .key(.right), start: CGPoint(x: d.x + 2.5 * b, y: d.y + b), lane: d.y - up * b),
-                CalloutAnchor(id: .key(.up), start: CGPoint(x: d.x + b, y: d.y + 0.5 * b), lane: d.y + 0.5 * b),
+                // 返回键占着左上角，↑ 的线从它下方出去
+                CalloutAnchor(id: .key(.back), start: CGPoint(x: d.x, y: d.y + 0.35 * b), lane: d.y + 0.35 * b),
+                CalloutAnchor(id: .key(.up), start: CGPoint(x: d.x + b, y: d.y + 0.85 * b), lane: d.y + 0.85 * b),
                 CalloutAnchor(id: .key(.left), start: CGPoint(x: d.x, y: d.y + 1.5 * b), lane: d.y + 1.5 * b),
                 CalloutAnchor(id: .key(.down), start: CGPoint(x: d.x + b, y: d.y + 2.5 * b), lane: d.y + 2.5 * b),
                 CalloutAnchor(id: .hub, start: CGPoint(x: d.x + 1.5 * b, y: d.y + 1.5 * b), lane: below(d.y)),
@@ -708,6 +711,20 @@ struct DPad: View {
         }
         .frame(width: 3 * b, height: 3 * b, alignment: .topLeading)
         .saturation(engaged || model.holding != nil ? 1 : 0.85)
+        .overlay(alignment: .topLeading) { backKey }
+    }
+
+    /// 返回：放在十字键左上角的空格里，和 iPhone 画面上 < 的方位一致
+    private var backKey: some View {
+        let down = model.pressed == .back
+        let size = (b * 0.75).rounded()
+        return KeyCapView(bg: down ? t.keyDown : t.key, ink: t.keyInk, down: down, radius: 8) {
+            KeyLabel.glyph(.exit, 11, 2.2).view
+        }
+        .frame(width: size, height: size)
+        .opacity(op(model.isHot(.back)))
+        .pad(.back)
+        .onHover { model.hover(.key(.back), $0) }
     }
 
     private var fast: Bool { model.holding == .right }
@@ -896,7 +913,7 @@ struct HelpButton: View {
 
 // MARK: - 图标（按设计稿的 14×14 线稿画）
 
-enum GlyphKind { case prevEp, nextEp, back, fwd, full, clean, play, pause }
+enum GlyphKind { case prevEp, nextEp, back, fwd, full, clean, play, pause, exit }
 
 enum KeyLabel {
     case glyph(GlyphKind, CGFloat, CGFloat)   // 图标、尺寸、线宽（设计稿单位；0 = 实心）
@@ -951,6 +968,8 @@ struct GlyphShape: Shape {
             l([(7, 3.5), (3.5, 7), (7, 10.5)]); l([(11, 3.5), (7.5, 7), (11, 10.5)])
         case .fwd:
             l([(3, 3.5), (6.5, 7), (3, 10.5)]); l([(7, 3.5), (10.5, 7), (7, 10.5)])
+        case .exit:
+            l([(9, 2.5), (4.5, 7), (9, 11.5)])
         case .full:
             l([(2, 5), (2, 2), (5, 2)]); l([(9, 2), (12, 2), (12, 5)])
             l([(12, 9), (12, 12), (9, 12)]); l([(5, 12), (2, 12), (2, 9)])

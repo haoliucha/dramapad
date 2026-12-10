@@ -17,7 +17,8 @@ final class KeyTap {
 
     private enum Code {
         static let left: Int64 = 123, right: Int64 = 124, down: Int64 = 125, up: Int64 = 126
-        static let space: Int64 = 49, f: Int64 = 3, c: Int64 = 8, m: Int64 = 46, slash: Int64 = 44
+        static let space: Int64 = 49, f: Int64 = 3, c: Int64 = 8, m: Int64 = 46, slash: Int64 = 44, escape: Int64 = 53
+        static let enter: Int64 = 36, keypadEnter: Int64 = 76
     }
 
     var isRunning: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
@@ -118,6 +119,14 @@ final class KeyTap {
                 return true
             case Code.c:
                 if down && !isRepeat { Remote.perform(.clean) }
+                return true
+            case Code.escape:
+                if down && !isRepeat { Remote.perform(.back) }
+                return true
+            case Code.enter, Code.keypadEnter:
+                if down && !isRepeat, Actions.shared.watchFull() {
+                    ConsoleController.shared.model.paused = false
+                }
                 return true
             case Code.right:
                 handleRight(down: down, isRepeat: isRepeat)
@@ -238,6 +247,8 @@ enum Remote {
             Actions.shared.toggleClean()
         case .fullscreen:
             Actions.shared.toggleFullscreen()
+        case .back:
+            if Actions.shared.goBack() { model.paused = false }
         case .right:
             Actions.shared.seek(1)
         case .left:

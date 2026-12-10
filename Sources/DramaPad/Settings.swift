@@ -25,6 +25,10 @@ struct AppProfile: Codable, Equatable, Identifiable {
     // 点击位置
     var playPoint = CGPoint(x: 0.5, y: 0.45)     // 单击中部 = 暂停/播放
     var cleanPoint = CGPoint(x: 0.862, y: 0.912) // 右下角清屏按钮
+    // 竖屏剧内左上角的返回箭头 <。按整个窗口框（含顶部隐藏标题栏）的截图实测
+    var backPoint = CGPoint(x: 0.10, y: 0.143)
+    // 首页推荐流底部的「观看完整短剧」。避开它下沿的进度条
+    var watchFullPoint = CGPoint(x: 0.30, y: 0.862)
     // 长按右侧 = 2 倍速。按住 → 期间鼠标一直停在这里，所以贴右边缘、偏上，
     // 避开画面中央和右侧下方的点赞 / 收藏 / 分享按钮列
     var holdPoint = CGPoint(x: 0.95, y: 0.35)
@@ -44,6 +48,7 @@ struct AppProfile: Codable, Equatable, Identifiable {
     var landscapePauseMode = "auto"              // double / auto / show，见 Actions.togglePlay
     var doubleClickHold: Double = 0.09           // 双击每下按住多久
     var doubleClickGap: Double = 0.15            // 双击两下之间的间隔
+    var clickHold: Double = 0.09                 // 单击按住多久，和双击的每一下一致
     var clickSettle: Double = 0.12               // 点击前先移动光标并等待，让 iPhone 镜像同步指针位置
     var exitRetryDelay: Double = 0.7             // 退出全屏：第一次点 < 唤出工具栏后，等多久再点第二下（实测 0.6 可用、0.35 太快）
     var toolbarShowDelay: Double = 0.8           // 唤出工具栏后等多久再点暂停按钮
@@ -80,9 +85,14 @@ final class Settings: ObservableObject {
         if let v = ud.object(forKey: "toolbarShowDelay") as? Double { p.toolbarShowDelay = v }
         if let v = ud.object(forKey: "toolbarAutoHide") as? Double { p.toolbarAutoHide = v }
         if let v = ud.object(forKey: "exitRetryDelay") as? Double { p.exitRetryDelay = v }
+        if let v = ud.object(forKey: "clickHold") as? Double { p.clickHold = v }
         if let v = ud.object(forKey: "clickSettle") as? Double { p.clickSettle = v }
         if let x = ud.object(forKey: "holdX") as? Double { p.holdPoint.x = x }
         if let y = ud.object(forKey: "holdY") as? Double { p.holdPoint.y = y }
+        if let x = ud.object(forKey: "backX") as? Double { p.backPoint.x = x }
+        if let y = ud.object(forKey: "backY") as? Double { p.backPoint.y = y }
+        if let x = ud.object(forKey: "watchFullX") as? Double { p.watchFullPoint.x = x }
+        if let y = ud.object(forKey: "watchFullY") as? Double { p.watchFullPoint.y = y }
         if let x = ud.object(forKey: "exitFullscreenX") as? Double,
            let y = ud.object(forKey: "exitFullscreenY") as? Double { p.exitFullscreenPoint = CGPoint(x: x, y: y) }
         if let v = ud.object(forKey: "doubleClickHold") as? Double { p.doubleClickHold = v }

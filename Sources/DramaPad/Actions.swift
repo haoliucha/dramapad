@@ -145,9 +145,10 @@ final class Actions {
     private func click(_ ratio: CGPoint, in f: CGRect, then done: (() -> Void)? = nil) {
         let p = point(ratio, in: f)
         let saved = Self.cursor
+        let hold = profile.clickHold
         moveThenPress(p) {
             self.mouse(.leftMouseDown, at: p)
-            self.after(0.05) {
+            self.after(hold) {
                 self.mouse(.leftMouseUp, at: p)
                 self.after(0.05) {
                     self.moveCursor(saved)
@@ -237,20 +238,58 @@ final class Actions {
     /// 竖屏：点「全屏观看」进入横屏全屏。
     /// 横屏：不依赖工具栏估计（在它自动隐藏的边界上容易判断错），直接点左上角 <：
     /// 工具栏显示时这一下就退出；隐藏时这一下只把工具栏唤出。等一会儿若窗口仍是横屏，再点一次 <。
-    func toggleFullscreen() {
-        guard let f = currentFrame() else { return }
-        guard Mirror.isLandscape(f) else { return click(profile.fullscreenPoint, in: f) }
+    func toggleFullscreen(then done: (() -> Void)? = nil) {
+        guard let f = currentFrame() else { done?(); return }
+        guard Mirror.isLandscape(f) else { return click(profile.fullscreenPoint, in: f, then: done) }
         ToolbarTracker.shared.show()
         click(profile.exitFullscreenPoint, in: f) {
             self.after(self.profile.exitRetryDelay) {
                 // 已转回竖屏就别再点：竖屏左上角是返回剧集列表
                 guard let f = Mirror.frame(), Mirror.isLandscape(f) else {
                     dpLog.notice("exit fullscreen: done in one click")
+                    done?()
                     return
                 }
                 dpLog.notice("exit fullscreen: still landscape, clicking < again")
-                self.click(self.profile.exitFullscreenPoint, in: f)
+                self.click(self.profile.exitFullscreenPoint, in: f, then: done)
             }
         }
+    }
+
+    // MARK: - 观看完整短剧
+
+    private var enteringDrama = false
+
+    /// 竖屏：点首页推荐流底部的「观看完整短剧」，进入这部剧。横屏没有这个按钮，不做任何事。
+    @discardableResult
+    func watchFull() -> Bool {
+        guard !enteringDrama, !goingBack, !swiping, !holding, !seeking, !toggling,
+              let f = currentFrame(), !Mirror.isLandscape(f) else { return false }
+        enteringDrama = true
+        click(profile.watchFullPoint, in: f) { self.enteringDrama = false }
+        return true
+    }
+
+    // MARK: - 返回
+
+    private var goingBack = false
+
+    /// 竖屏：点左上角 <，返回上一页。横屏全屏：只退出全屏。
+    /// 整个过程（含退出全屏的补点）中忽略重复触发：连按时第二下可能落在刚转回的竖屏上，多退一层。
+    /// 返回 false 表示这次没有执行。
+    @discardableResult
+    func goBack() -> Bool {
+        guard !goingBack, !enteringDrama, !swiping, !holding, !seeking, !toggling, let f = currentFrame() else { return false }
+        goingBack = true
+        let done = {
+            // 窗口转回竖屏有一小段动画，稍等再接受下一次
+            self.after(0.4) { self.goingBack = false }
+        }
+        if Mirror.isLandscape(f) {
+            toggleFullscreen(then: done)
+        } else {
+            click(profile.backPoint, in: f, then: done)
+        }
+        return true
     }
 }
