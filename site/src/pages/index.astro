@@ -8,7 +8,7 @@ import { graph, organization, software, video, website, sourceCode } from "../li
 const r = await latestRelease();
 const homeFaq = faqZh.filter((x) => ["需要另外装红果吗？", "会影响我的红果账号吗？", "为什么需要「辅助功能」权限？", "Windows 能用吗？"].includes(x.q));
 const ld = graph(website(), organization(), software(r, "zh-CN"), sourceCode(), video("zh-CN"));
-const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "F"].includes(k.key));
+const shown = keys.filter((k) => ["↓", "↑", "→", "←", "按住 →", "空格", "C", "F", "Enter", "Esc", "?"].includes(k.key));
 ---
 
 <Base path="/" jsonld={ld}>
@@ -18,7 +18,7 @@ const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "
 			<p class="lede">苹果自带的 iPhone 镜像，把手机上的红果投到 Mac 屏幕；剧控把翻集、快进、倍速交给键盘。</p>
 			<div class="cta">
 				<a class="btn" href={downloadUrl(r)} download>免费下载</a>
-				<a class="more" href="#demo">看 35 秒演示 ›</a>
+				<a class="more" href="#demo">看 1 分钟演示 ›</a>
 			</div>
 			<p class="fine">免费开源 · 不联网 · 不记录按键 · 版本 {r.version}{sizeLabel(r) && ` · ${sizeLabel(r)}`} · 需要 macOS 15 和 iOS 18</p>
 		</section>
@@ -48,23 +48,25 @@ const shown = keys.filter((k) => ["↓", "↑", "→", "按住 →", "空格", "
 			</ol>
 		</section>
 
-		<section class="section split" id="demo" aria-labelledby="demo-title">
-			<div>
-				<h2 id="demo-title">35 秒看它怎么刷</h2>
-				<p>真实录屏，换集的瞬间放慢了，方便看清。按哪个键，旁边的遥控器面板就亮哪个。</p>
-				<dl class="keys">
-					{shown.map((k) => (<><dt><kbd>{k.key}</kbd></dt><dd>{k.zh}</dd></>))}
-				</dl>
-				<p><a href="/guide">全部按键和使用说明 ›</a></p>
+		<section class="section demo" id="demo" aria-labelledby="demo-title">
+			<div class="demo-head">
+				<h2 id="demo-title">1 分钟看它怎么刷</h2>
+				<p>全部是真实录屏。按下哪个键，镜像窗口上方的手柄就亮哪个；画面里跟着变的地方（集数、进度条、倍速……）会被框出来放大给你看。</p>
 			</div>
 			<figure class="video">
-				<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="720" height="842">
+				<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="1920" height="1080">
 					<source src="/demo/demo.webm" type="video/webm" />
 					<source src="/demo/demo.mp4" type="video/mp4" />
 					<track kind="captions" src="/demo/captions.vtt" srclang="zh" label="中文" />
 					你的浏览器不能播放视频，可以<a href="/demo/demo.mp4">直接下载演示视频</a>。
 				</video>
 			</figure>
+			<div class="demo-keys">
+				<dl class="keys">
+					{shown.map((k) => (<><dt><kbd>{k.key}</kbd></dt><dd>{k.zh}</dd></>))}
+				</dl>
+				<p><a href="/guide">全部按键和使用说明 ›</a></p>
+			</div>
 		</section>
 
 		<section class="section" aria-labelledby="install">

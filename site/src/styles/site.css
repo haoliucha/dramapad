@@ -78,6 +78,10 @@ img, video { max-width: 100%; display: block; }
 
 .split { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
 .split > * { flex: 1 1 380px; min-width: 0; }
+.demo-head { max-width: 760px; }
+.demo .video { margin: 0 0 32px; }
+.demo-keys .keys { grid-template-columns: repeat(auto-fill, 88px minmax(200px, 1fr)); }
+@media (max-width: 640px) { .demo-keys .keys { grid-template-columns: auto 1fr; } }
 .video { margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--stage); }
 .video video { width: 100%; height: auto; }
 
