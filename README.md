@@ -4,25 +4,34 @@
 
 官网：<https://dramapad.hidawnllc.com> · 下载：[最新版本](https://github.com/haoliucha/dramapad/releases/latest) · [English](#english)
 
-![剧控演示：↓ 下一集、↑ 上一集、→ 快进、按住 → 2 倍速、空格暂停、清屏](docs/demo/demo.gif)
+[![剧控演示：按 ↓ 左上角从第 3 集变成第 4 集；按 → / ← 进度条前进、后退一小段](docs/demo/demo.gif)](https://dramapad.hidawnllc.com/#demo)
 
+上面是 1 分钟演示里的两段（全部是真实录屏，画面里跟着变的地方会被框出来放大）。[在官网看完整 1 分钟演示 ›](https://dramapad.hidawnllc.com/#demo)
+
+## 键盘就是遥控器
+
+快捷键只在 iPhone 镜像位于前台时生效，离开就还给你的键盘。切到 iPhone 镜像时，窗口上方会出现剧控的手柄，按哪个键，手柄上的哪个键就亮起。
+
+**方向键：翻集和进度**
 
 | 按键 | 作用 |
 |---|---|
 | ↓ / ↑ | 下一集 / 上一集 |
-| ← / → | 后退 / 快进几秒 |
-| 按住 → | 2 倍速，松开恢复 |
-| 按住 ← | 连续后退 |
-| 空格 | 暂停 / 播放 |
-| C | 清屏（横屏全屏时：显示 / 隐藏工具栏） |
-| F | 横屏视频进入 / 退出全屏 |
-| Enter | 在首页推荐里点「观看完整短剧」，进入这部剧 |
-| Esc | 返回上一页；横屏全屏时先退出全屏 |
-| ? | 显示 / 隐藏按键说明（手柄外侧的引线标注；鼠标停在按键上也会显示） |
-| 鼠标侧键 | 上一集 / 下一集 |
-| ⌃⌥M | 暂停所有快捷键（在 iPhone 里打字时用） |
+| → | 快进一小段（约一集长度的 1/8）；**按住**是 2 倍速，松开恢复 |
+| ← | 后退一小段；**按住**连续后退 |
+| 空格 | 暂停 / 继续 |
 
-切到 iPhone 镜像时，窗口旁会出现一个遥控器小面板，按键时对应的位置会亮起。快捷键只在 iPhone 镜像位于前台时生效。
+**功能键**
+
+| 分组 | 按键 | 作用 |
+|---|---|---|
+| 画面 | C | 清屏，藏起弹幕和按钮；横屏全屏时显示 / 隐藏工具栏 |
+| | F | 横屏剧进入 / 退出全屏，手柄自动分到左右两边 |
+| 进出 | Enter | 在首页推荐里直接进入整部剧（等于点「观看完整短剧」） |
+| | Esc | 返回上一页；横屏全屏时先退出全屏 |
+| 帮助 | ? | 在手柄旁标出每个键的作用（鼠标停在按键上也会显示） |
+
+**其他**：鼠标侧键也能翻上一集 / 下一集；在 iPhone 里打字时，按 ⌃⌥M 暂停所有快捷键，再按一次恢复。
 
 ## 安装
 
@@ -77,7 +86,7 @@ UNIVERSAL=1 scripts/build-app.sh && scripts/make-dmg.sh   # 发布用的通用�
 
 ## English
 
-**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, ←/→ seek a few seconds, hold → for 2× speed, Space to pause, C to clear the screen, F to enter or leave fullscreen for landscape videos, Enter to open the full drama from the feed, Esc to go back. No network access, no keystroke logging.
+**DramaPad (剧控) is a free, open-source macOS menu-bar app that turns your arrow keys into a remote for short-drama apps such as Hongguo (红果短剧) running in macOS iPhone Mirroring.** ↓ next episode, ↑ previous, →/← skip ahead or back about 1/8 of the episode, hold → for 2× speed, Space to pause, C to clear the screen, F to enter or leave fullscreen for landscape videos, Enter to open the full drama from the feed, Esc to go back. No network access, no keystroke logging. [Watch the 1-minute demo](https://dramapad.hidawnllc.com/en#demo).
 
 Requirements: macOS 15+, iOS 18+, iPhone Mirroring (not available in the EU). Download the DMG from [Releases](https://github.com/haoliucha/dramapad/releases/latest); because the app is not notarized yet, open it once via System Settings › Privacy & Security › Open Anyway, then grant Accessibility access when asked.
 
