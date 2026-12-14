@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { site, keys } from "../../data/site";
+import Remote from "../../components/Remote.astro";
+import { site } from "../../data/site";
 import { latestRelease, downloadUrl, sizeLabel } from "../../lib/release";
 import { graph, organization, software, video, website, sourceCode } from "../../lib/jsonld";
 
@@ -15,30 +16,24 @@ const ld = graph(website(), organization(), software(r, "en"), sourceCode(), vid
 			<p class="lede">Apple's iPhone Mirroring puts the Hongguo (红果短剧) short-drama app from your iPhone on your Mac screen. DramaPad hands episode switching, seeking and 2× speed to your keyboard.</p>
 			<div class="cta">
 				<a class="btn" href={downloadUrl(r)} download>Download free</a>
-				<a class="more" href="#demo">Watch the 1-minute demo ›</a>
+				<a class="more" href="#keys">See the keys ›</a>
 			</div>
 			<p class="fine">Free and open source · No network · No keystroke logging · Version {r.version}{sizeLabel(r) && ` · ${sizeLabel(r)}`} · macOS 15 and iOS 18</p>
 		</section>
-		<figure class="stage">
-			<img src="/img/hero.jpg" width="930" height="1088" alt="iPhone Mirroring on a Mac playing a Hongguo short drama, with the DramaPad remote panel beside it" />
+		<figure class="stage video" id="demo">
+			<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="1920" height="1080" aria-label="DramaPad 1-minute demo">
+				<source src="/demo/demo.webm" type="video/webm" />
+				<source src="/demo/demo.mp4" type="video/mp4" />
+				<track kind="captions" src="/demo/captions.vtt" srclang="zh" label="中文" />
+				<a href="/demo/demo.mp4">Download the demo video</a>.
+			</video>
 		</figure>
+		<p class="caption">One-minute demo from real screen recordings. Whatever changes on screen when you press a key is outlined and magnified.</p>
 
-		<section class="section demo" id="demo" aria-labelledby="demo-title">
-			<div>
-				<h2 id="demo-title">The keys</h2>
-				<p>They only work while iPhone Mirroring is in front. A small remote panel beside the window lights up the key you press.</p>
-				<dl class="keys">
-					{keys.map((k) => (<><dt><kbd>{"keyEn" in k ? k.keyEn : k.key}</kbd></dt><dd>{k.en}</dd></>))}
-				</dl>
-			</div>
-			<figure class="video">
-				<video controls preload="metadata" playsinline poster="/demo/poster.jpg" width="1920" height="1080">
-					<source src="/demo/demo.webm" type="video/webm" />
-					<source src="/demo/demo.mp4" type="video/mp4" />
-					<track kind="captions" src="/demo/captions.vtt" srclang="zh" label="中文" />
-					<a href="/demo/demo.mp4">Download the demo video</a>.
-				</video>
-			</figure>
+		<section class="section" id="keys" aria-labelledby="keys-title">
+			<h2 id="keys-title" class="center">Your keyboard is the remote</h2>
+			<p class="center sub">The keys only work while iPhone Mirroring is in front. Switch away and your keyboard is yours again.</p>
+			<Remote lang="en" />
 		</section>
 
 		<section class="section narrow" aria-labelledby="how">

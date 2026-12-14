@@ -1,0 +1,48 @@
+---
+// 按键说明做成遥控器：左边方向盘（和剧控手柄一样的珊瑚色十字键），右边功能键分组。
+interface Props { lang?: "zh" | "en" }
+const { lang = "zh" } = Astro.props;
+const zh = lang === "zh";
+const pad = zh
+	? { up: ["上一集"], down: ["下一集"], left: ["后退一小段", "按住连续后退"], right: ["快进一小段", "按住 2 倍速"], mid: "暂停 / 继续" }
+	: { up: ["Previous episode"], down: ["Next episode"], left: ["Go back", "Hold to keep rewinding"], right: ["Skip ahead", "Hold for 2× speed"], mid: "Pause / play" };
+const groups = zh
+	? [
+			{ name: "画面", keys: [["C", "清屏", "藏起弹幕和按钮，只留画面"], ["F", "全屏", "横屏剧一键全屏，再按退出"]] },
+			{ name: "进出", keys: [["Enter", "看整部剧", "在首页推荐里直接进入这部剧"], ["Esc", "返回", "回到上一页；全屏时先退出全屏"]] },
+			{ name: "帮助", keys: [["?", "按键说明", "在手柄旁标出每个键"]] },
+		]
+	: [
+			{ name: "Screen", keys: [["C", "Clear", "Hide danmaku and buttons"], ["F", "Fullscreen", "Landscape videos, press again to exit"]] },
+			{ name: "Navigate", keys: [["Enter", "Full drama", "Open it from the home feed"], ["Esc", "Back", "Go back; exits fullscreen first"]] },
+			{ name: "Help", keys: [["?", "Key guide", "Labels every key on the handle"]] },
+		];
+const more = zh ? "鼠标侧键也能翻上一集 / 下一集。在 iPhone 里打字时，按 ⌃⌥M 暂停所有快捷键。" : "Mouse side buttons also switch episodes. Press ⌃⌥M to turn all shortcuts off while typing on the iPhone.";
+const arrow = { up: "↑", down: "↓", left: "←", right: "→" } as const;
+---
+
+<div class="remote">
+	<div class="pad-area">
+		{(["up", "left", "right", "down"] as const).map((d) => (
+			<p class={`pad-label ${d}`}><strong>{pad[d][0]}</strong>{pad[d][1] && <span>{pad[d][1]}</span>}</p>
+		))}
+		<div class="pad" role="group" aria-label={zh ? "方向键" : "Arrow keys"}>
+			{(["up", "left", "right", "down"] as const).map((d) => <kbd class={`dk ${d}`} aria-label={pad[d].join("，")}>{arrow[d]}</kbd>)}
+			<kbd class="dk mid" aria-label={pad.mid}>space</kbd>
+		</div>
+		<p class="pad-label mid">{zh ? "空格" : "Space"} · {pad.mid}</p>
+	</div>
+	<div class="fn-area">
+		{groups.map((g) => (
+			<div class="fn-group">
+				<p class="fn-name">{g.name}</p>
+				<ul>
+					{g.keys.map(([k, t, d]) => (
+						<li><kbd>{k}</kbd><span><strong>{t}</strong><small>{d}</small></span></li>
+					))}
+				</ul>
+			</div>
+		))}
+		<p class="fn-more">{more}</p>
+	</div>
+</div>
